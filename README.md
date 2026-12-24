@@ -6,7 +6,7 @@ Ein responsiver Pokédex mit HTML, CSS und JavaScript. Die Oberfläche und die P
 
 Öffne [index.html](index.html) direkt im Browser oder starte die Datei mit **Live Server** in VS Code. Eine Installation ist nicht nötig.
 
-Die ersten 20 Pokémon sind mit Bildern und Basiswerten lokal verfügbar. Für die vollständige Suche, weitere Karten und Entwicklungsketten braucht die App eine Internetverbindung.
+Beim Start ruft die App die ersten 20 Pokémon direkt von der PokéAPI ab. Sobald alle 20 Datensätze vorliegen, zeigt sie die Karten an. Dafür brauchst du eine Internetverbindung.
 
 ## Bedienung
 
@@ -19,11 +19,11 @@ Die ersten 20 Pokémon sind mit Bildern und Basiswerten lokal verfügbar. Für d
 
 Die Pfeiltasten wechseln zwischen Pokémon. Die Suche erkennt auch Schreibweisen wie `Flabébé` und `Nidoran♀`. Verzweigte Entwicklungen wie bei Eevee erscheinen nach Entwicklungsstufen gruppiert.
 
-Die App lädt Entwicklungsketten erst beim Öffnen von **Evolution**. Sie speichert laufende und abgeschlossene Anfragen für die Dauer des Seitenbesuchs. Nach einem Verbindungsfehler lässt sich die Anfrage über **Try again** wiederholen.
+Die App lädt das vollständige Namensverzeichnis bei der ersten Suche und Entwicklungsketten beim Öffnen von **Evolution**. Während des Seitenbesuchs verwendet sie laufende Anfragen und bereits geladene Daten wieder. Bei **Try again** ruft sie nur fehlende Daten erneut ab. Ein Neuladen der Seite leert den Zwischenspeicher der App.
 
 ## Quellen
 
-- [PokéAPI v2](https://pokeapi.co/v2/) liefert die Artenliste, Pokémon-Daten und Entwicklungsketten. [initialPokemon.js](scripts/initialPokemon.js) enthält die für die erste Seite benötigten Felder der Einträge 1 bis 20.
+- [PokéAPI v2](https://pokeapi.co/v2/) liefert die Artenliste, Pokémon-Daten und Entwicklungsketten. [api.js](scripts/api.js) übernimmt Abruf und Zwischenspeicherung.
 - Die Bilder stammen aus dem [PokéAPI-Sprites-Repository](https://github.com/PokeAPI/sprites). Das Projekt verwendet vorwiegend die HOME-Bilder.
 - Die Schrift [Nunito](https://github.com/googlefonts/nunito) ist lokal eingebunden. Die [SIL Open Font License](assets/fonts/OFL.txt) liegt bei.
 - Das Footer-Logo stammt aus den Kursmaterialien der Developer Akademie.

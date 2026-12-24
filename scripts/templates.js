@@ -91,7 +91,7 @@ function aboutTemplate(pokemon) {
 
 function evolutionMember(species) {
   const id = resourceId(species.url);
-  const image = initialPokemon.find(pokemon => pokemon.id === id)?.image || `${spriteBase}other/home/${id}.png`;
+  const image = `${spriteBase}other/home/${id}.png`;
   return `<span class="member">
     <img data-number="${id}" src="${image}" width="80" height="80" alt="">
     ${escapeHtml(pokemonName(species.name))}

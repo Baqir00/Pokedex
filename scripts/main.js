@@ -1,5 +1,5 @@
 const pageSize = 20;
-const catalogue = { items: [...initialPokemon], total: Infinity, query: "" };
+const catalogue = { items: [], total: Infinity, query: "" };
 const searchForm = document.querySelector("#search");
 const searchInput = document.querySelector('[data-id="search-input"]');
 const searchButton = document.querySelector('[data-id="search-button"]');
@@ -37,14 +37,12 @@ function appendPage(list, items, total) {
 }
 
 async function fetchPage(list) {
-  const matches = await getMatches(list.query);
-  const start = list.items.length;
-  const page = matches.slice(start, start + pageSize);
-  const items = await Promise.all(page.map(entry => getPokemon(resourceId(entry.url))));
-  appendPage(list, items, matches.length);
+  const page = await getSpeciesPage(list.query, list.items.length, pageSize);
+  const items = await Promise.all(page.results.map(entry => getPokemon(resourceId(entry.url))));
+  appendPage(list, items, page.count);
 }
 
-async function loadPage(list) {
+async function loadPage(list, shouldFocus = true) {
   if (!loading.hidden) return;
   const start = list.items.length;
   setLoading(true);
@@ -56,7 +54,7 @@ async function loadPage(list) {
   } finally {
     setLoading(false);
   }
-  focusResults(start);
+  if (shouldFocus) focusResults(start);
 }
 
 function focusResults(start) {
@@ -120,5 +118,5 @@ results.addEventListener("click", event => {
 });
 loadMore.addEventListener("click", () => loadPage(activeList));
 cardList.addEventListener("click", selectCard);
-showList(catalogue);
 updateSearch();
+loadPage(catalogue, false);

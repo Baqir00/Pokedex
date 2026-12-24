@@ -9,7 +9,7 @@ async function fetchJson(url) {
 }
 
 // Cache pending requests as well, but allow a retry after a failed request.
-function cachedRequest(url, read) {
+function cachedRequest(url, read = data => data) {
   if (!requestCache.has(url)) {
     const request = fetchJson(url).then(read).catch(error => {
       requestCache.delete(url);
@@ -40,8 +40,7 @@ function readPokemon(data) {
 }
 
 function getPokemon(id) {
-  const initial = initialPokemon.find(pokemon => pokemon.id === id);
-  return initial || cachedRequest(`${apiBase}pokemon/${id}/`, readPokemon);
+  return cachedRequest(`${apiBase}pokemon/${id}/`, readPokemon);
 }
 
 function normalizeName(name) {
@@ -49,10 +48,15 @@ function normalizeName(name) {
   return text.replace(/[^a-z0-9]/g, "");
 }
 
-async function getMatches(query) {
-  const url = `${apiBase}pokemon-species/?limit=10000`;
-  const species = await cachedRequest(url, data => data.results);
-  return species.filter(entry => normalizeName(entry.name).includes(query));
+async function getSpeciesPage(query, offset, limit) {
+  const speciesUrl = `${apiBase}pokemon-species/`;
+  const indexUrl = `${speciesUrl}?limit=10000`;
+  if (!query && !requestCache.has(indexUrl)) {
+    return cachedRequest(`${speciesUrl}?limit=${limit}&offset=${offset}`);
+  }
+  const species = await cachedRequest(indexUrl, data => data.results);
+  const matches = species.filter(entry => normalizeName(entry.name).includes(query));
+  return { count: matches.length, results: matches.slice(offset, offset + limit) };
 }
 
 async function getEvolution(id) {
