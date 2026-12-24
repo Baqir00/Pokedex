@@ -90,7 +90,7 @@ function aboutTemplate(pokemon) {
 }
 
 function evolutionMember(species) {
-  const id = resourceId(species.url);
+  const id = species.id;
   const image = `${spriteBase}other/home/${id}.png`;
   return `<span class="member">
     <img data-number="${id}" src="${image}" width="80" height="80" alt="">

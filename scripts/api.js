@@ -1,23 +1,11 @@
 const apiBase = "https://pokeapi.co/api/v2/";
 const spriteBase = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";
-const requestCache = new Map();
+const speciesIndexKey = "pokemon-species/?limit=10000";
 
-async function fetchJson(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+async function fetchJson(path) {
+  const response = await fetch(apiBase + path, { signal: AbortSignal.timeout(15000), cache: "no-cache" });
   if (!response.ok) throw new Error(`PokéAPI returned ${response.status}`);
   return response.json();
-}
-
-// Auch laufende Anfragen werden zwischengespeichert. Bei einem Fehler wird der Eintrag für einen neuen Versuch entfernt.
-function cachedRequest(url, read = data => data) {
-  if (!requestCache.has(url)) {
-    const request = fetchJson(url).then(read).catch(error => {
-      requestCache.delete(url);
-      throw error;
-    });
-    requestCache.set(url, request);
-  }
-  return requestCache.get(url);
 }
 
 function resourceId(url) {
@@ -39,8 +27,18 @@ function readPokemon(data) {
   };
 }
 
+function isPokemon(data) {
+  return isSpecies(data) && Number.isFinite(data.height) && Number.isFinite(data.weight)
+    && (data.experience === null || Number.isFinite(data.experience))
+    && Array.isArray(data.types) && data.types.length > 0
+    && data.types.every(type => Object.hasOwn(typePaths, type))
+    && Array.isArray(data.stats) && data.stats.length === 6 && data.stats.every(Number.isFinite)
+    && Array.isArray(data.abilities) && data.abilities.every(name => typeof name === "string")
+    && typeof data.image === "string" && data.image.startsWith(spriteBase);
+}
+
 function getPokemon(id) {
-  return cachedRequest(`${apiBase}pokemon/${id}/`, readPokemon);
+  return cachedRequest(`pokemon/${id}/`, readPokemon, data => isPokemon(data) && data.id === id);
 }
 
 function normalizeName(name) {
@@ -48,27 +46,53 @@ function normalizeName(name) {
   return text.replace(/[^a-z0-9]/g, "");
 }
 
+function readSpecies(species) {
+  return { id: resourceId(species.url), name: species.name };
+}
+
+function isSpecies(data) {
+  return Number.isInteger(data?.id) && data.id > 0 && typeof data.name === "string" && data.name.length > 0;
+}
+
+function readSpeciesPage(data) {
+  return { count: data.count, results: data.results.map(readSpecies) };
+}
+
+function isSpeciesPage(data) {
+  return Number.isInteger(data?.count) && data.count > 0 && Array.isArray(data.results)
+    && data.results.length > 0 && data.results.every(isSpecies);
+}
+
 async function getSpeciesPage(query, offset, limit) {
-  const speciesUrl = `${apiBase}pokemon-species/`;
-  const indexUrl = `${speciesUrl}?limit=10000`;
-  if (!query && !requestCache.has(indexUrl)) {
-    return cachedRequest(`${speciesUrl}?limit=${limit}&offset=${offset}`);
+  const index = getCachedData(speciesIndexKey, isSpeciesPage);
+  if (!query && !index) {
+    return cachedRequest(`pokemon-species/?limit=${limit}&offset=${offset}`, readSpeciesPage, isSpeciesPage);
   }
-  const species = await cachedRequest(indexUrl, data => data.results);
-  const matches = species.filter(entry => normalizeName(entry.name).includes(query));
+  const species = index || await cachedRequest(speciesIndexKey, readSpeciesPage, isSpeciesPage);
+  const matches = species.results.filter(entry => normalizeName(entry.name).includes(query));
   return { count: matches.length, results: matches.slice(offset, offset + limit) };
 }
 
-async function getEvolution(id) {
-  const species = await cachedRequest(`${apiBase}pokemon-species/${id}/`, data => data.evolution_chain);
-  const chain = await cachedRequest(species.url, data => data.chain);
+function readEvolution(data) {
   const stages = [];
-  let generation = [chain];
+  let generation = [data.chain];
   while (generation.length) {
-    stages.push(generation.map(entry => entry.species));
+    stages.push(generation.map(entry => readSpecies(entry.species)));
     generation = generation.flatMap(entry => entry.evolves_to);
   }
   return stages;
+}
+
+function isEvolution(stages) {
+  return Array.isArray(stages) && stages.length > 0
+    && stages.every(stage => Array.isArray(stage) && stage.length > 0 && stage.every(isSpecies));
+}
+
+async function getEvolution(id) {
+  const readChainId = data => resourceId(data.evolution_chain.url);
+  const isChainId = value => Number.isInteger(value) && value > 0;
+  const chainId = await cachedRequest(`pokemon-species/${id}/`, readChainId, isChainId);
+  return cachedRequest(`evolution-chain/${chainId}/`, readEvolution, isEvolution);
 }
 
 function handleImageError(event) {

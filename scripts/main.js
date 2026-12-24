@@ -38,7 +38,7 @@ function appendPage(list, items, total) {
 
 async function fetchPage(list) {
   const page = await getSpeciesPage(list.query, list.items.length, pageSize);
-  const items = await Promise.all(page.results.map(entry => getPokemon(resourceId(entry.url))));
+  const items = await Promise.all(page.results.map(entry => getPokemon(entry.id)));
   appendPage(list, items, page.count);
 }
 
