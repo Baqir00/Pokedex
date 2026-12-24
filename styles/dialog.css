@@ -1,0 +1,273 @@
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog {
+  width: min(440px, 94vw);
+  max-width: none;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: 0 24px 80px #0009;
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: #000c15ba;
+  backdrop-filter: blur(5px);
+}
+
+.dialog-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  align-items: center;
+  text-align: center;
+  min-height: 62px;
+  padding-inline: 8px;
+}
+
+#name {
+  line-height: 1.1;
+  font-size: clamp(18px, 5vw, 25px);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+#number {
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 750;
+}
+
+[data-id="close-dialog-button"] {
+  justify-self: end;
+}
+
+[data-id="close-dialog-button"]:hover, .sections button:hover {
+  background: var(--divider);
+}
+
+.dialog-art {
+  position: relative;
+  height: clamp(148px, 31dvh, 268px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--type);
+  isolation: isolate;
+}
+
+.dialog-art::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  background: url("../assets/pokeball.svg") center / contain no-repeat;
+  filter: brightness(0) invert(1);
+  opacity: 0.16;
+}
+
+.dialog-art img {
+  width: calc(100% - 102px);
+  height: 94%;
+}
+
+.dialog-art button {
+  position: absolute;
+  z-index: 1;
+  background: #021a27af;
+}
+
+.dialog-art button:hover {
+  background: var(--panel);
+}
+
+[data-id="prev-button"] {
+  left: 3%;
+}
+
+[data-id="next-button"] {
+  right: 3%;
+}
+
+.dialog-types, .dialog-types > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dialog-types {
+  padding: 14px;
+  gap: 24px;
+}
+
+.dialog-types > span {
+  gap: 7px;
+  font-weight: 750;
+}
+
+.dialog-types .type-icon {
+  font-size: 28px;
+}
+
+.sections {
+  display: flex;
+  margin: 0 5%;
+  border-bottom: 1px solid var(--divider);
+}
+
+.sections button {
+  flex: 1;
+  height: 44px;
+  font-size: clamp(14px, 3.8vw, 16px);
+  font-weight: 750;
+  color: var(--muted);
+  border-radius: 8px 8px 0 0;
+  border-bottom: 3px solid transparent;
+}
+
+.sections button[aria-pressed="true"] {
+  color: white;
+  border-color: var(--type);
+}
+
+#details {
+  display: grid;
+  align-items: center;
+  min-height: 230px;
+  padding: 20px 6% 26px;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+#details button {
+  padding: 10px;
+  color: var(--focus);
+  text-decoration: underline;
+}
+
+.stats, .about {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.stat {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 70px 32px 1fr;
+  gap: 12px;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  text-align: right;
+  font-weight: 800;
+}
+
+.track, .track span {
+  display: block;
+  border-radius: 6px;
+  height: 8px;
+}
+
+.track {
+  background: var(--divider);
+}
+
+.track span {
+  background: var(--type);
+}
+
+.about div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.about dd {
+  max-width: 62%;
+  overflow-wrap: anywhere;
+}
+
+.evolution {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  font-size: clamp(12px, 3.5vw, 14px);
+}
+
+.evolution li {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.evolution li + li::before {
+  position: absolute;
+  content: "";
+  width: 8px;
+  height: 8px;
+  top: 50%;
+  left: -18px;
+  border: solid var(--muted);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.member {
+  max-width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+
+.member img {
+  width: 100%;
+  max-width: 80px;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.branching {
+  flex-direction: column;
+}
+
+.branching li + li::before {
+  left: calc(50% - 5px);
+  top: -19px;
+  transform: rotate(135deg);
+}
+
+.branching .member {
+  width: 78px;
+}
+
+.branching img {
+  width: 60px;
+}
+
+@media (max-height: 660px) {
+  .dialog-heading { min-height: 48px; }
+  .dialog-art { height: 26dvh; }
+  .dialog-types { padding: 8px; }
+  .stats { gap: 6px; }
+  #details { min-height: 182px; padding-block: 12px; }
+}
