@@ -8,7 +8,7 @@ async function fetchJson(url) {
   return response.json();
 }
 
-// Cache pending requests as well, but allow a retry after a failed request.
+// Auch laufende Anfragen werden zwischengespeichert. Bei einem Fehler wird der Eintrag für einen neuen Versuch entfernt.
 function cachedRequest(url, read = data => data) {
   if (!requestCache.has(url)) {
     const request = fetchJson(url).then(read).catch(error => {
