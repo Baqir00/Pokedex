@@ -1,3 +1,4 @@
+/* Nunito liegt im Projekt. Der Browser lädt die Schrift direkt aus dem Ordner assets. */
 @font-face {
   font-family: Nunito;
   font-weight: 200 1000;
@@ -5,6 +6,7 @@
   src: url("../assets/fonts/nunito-latin.woff2") format("woff2");
 }
 
+/* Diese Werte gelten für die ganze Seite. var(--panel) verwendet zum Beispiel die hier gewählte Hintergrundfarbe. */
 :root {
   --page: #031821;
   --panel: #062630;
@@ -20,10 +22,12 @@
   background: var(--page);
 }
 
+/* Mit border-box zählen Innenabstand und Rand zur angegebenen Breite und Höhe. */
 * {
   box-sizing: border-box;
 }
 
+/* Kopf, Hauptteil und Fuß stehen untereinander. Der Hauptteil füllt den freien Platz bis zum unteren Fensterrand. */
 body {
   margin: 0;
   min-height: 100dvh;
@@ -31,6 +35,7 @@ body {
   flex-direction: column;
 }
 
+/* Überschriften und Listen erhalten eigene Abstände statt der Vorgaben des Browsers. */
 h1, h2, p, ul, ol, dl, dd {
   margin: 0;
 }
@@ -62,15 +67,18 @@ button:disabled {
   cursor: default;
 }
 
+/* Der helle Rahmen zeigt beim Navigieren mit der Tabulatortaste, welches Element gerade ausgewählt ist. */
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 
+/* Was JavaScript mit hidden ausblendet, bleibt auch bei eigenen Layoutregeln unsichtbar. */
 [hidden] {
   display: none !important;
 }
 
+/* Die folgenden Regeln zentrieren die Symbole und geben ihnen einheitliche Größen und Linien. */
 .icon-button, .load-more {
   display: inline-flex;
   align-items: center;
@@ -99,6 +107,7 @@ button:disabled {
   background: var(--panel);
 }
 
+/* sticky hält die Suchleiste beim Scrollen oben. z-index legt sie vor die Karten. */
 .site-header {
   position: sticky;
   top: 0;
@@ -106,6 +115,7 @@ button:disabled {
   box-shadow: 0 1px 0 #ffffff08;
 }
 
+/* clamp hält die Mindesthöhe zwischen 88 und 124 Pixeln. Dazwischen wächst sie mit der Fensterbreite. */
 .header-content {
   width: min(94%, var(--max-width));
   min-height: clamp(88px, 7.3vw, 124px);
@@ -129,6 +139,7 @@ h1 a {
   border-radius: 8px;
 }
 
+/* Das Eingabefeld nutzt den Platz, der neben der Löschtaste und der Lupe übrig bleibt. */
 #search {
   position: relative;
   display: flex;
@@ -160,6 +171,7 @@ h1 a {
   font-weight: 600;
 }
 
+/* Einige Browser zeigen ein eigenes Kreuz an. Wir verwenden dafür schon die Schaltfläche #clear. */
 #search input::-webkit-search-cancel-button {
   display: none;
 }
@@ -186,6 +198,7 @@ h1 a {
   width: 18px;
 }
 
+/* Beim Tippen erscheint dieser Hinweis, solange die Suche noch gesperrt ist. */
 #search-hint {
   position: absolute;
   top: calc(100% + 6px);
@@ -202,6 +215,7 @@ h1 a {
   display: block;
 }
 
+/* min wählt die kleinere Breite. So belegt der Inhalt 85 Prozent des Fensters, höchstens aber 1440 Pixel. */
 main {
   width: min(85%, var(--max-width));
   margin: 0 auto;
@@ -210,6 +224,7 @@ main {
   text-align: center;
 }
 
+/* Trefferzahl und Fehlermeldung brauchen erst dann Platz, wenn sie Text enthalten. */
 #results:not(:empty) {
   margin-bottom: 24px;
 }
@@ -250,6 +265,7 @@ main {
   background: #ff897e;
 }
 
+/* Der Ladebildschirm liegt über der gesamten Seite. Der drehende Pokéball zeigt, dass die App arbeitet. */
 #loading {
   position: fixed;
   inset: 0;
@@ -278,6 +294,7 @@ footer {
   color: var(--muted);
 }
 
+/* Bei schmaleren Fenstern werden die Seitenränder kleiner. Auf dem Handy rutscht die Suche unter das Logo. */
 @media (max-width: 1200px) {
   main, .header-content {
     width: 93%;
@@ -314,12 +331,14 @@ footer {
   }
 }
 
+/* Bei wenig Höhe darf die Kopfzeile aus dem Bild scrollen, damit mehr Platz für die Karten bleibt. */
 @media (max-height: 500px) {
   .site-header {
     position: static;
   }
 }
 
+/* Wer am Gerät weniger Bewegung gewählt hat, sieht keine Drehung oder animierten Übergänge. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

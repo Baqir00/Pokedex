@@ -1,3 +1,4 @@
+/* Der erste Typ färbt die Karte. Jedes Typsymbol erhält zusätzlich seine eigene Farbe. */
 [data-type="grass"] { --type: #80d05a; }
 [data-type="poison"] { --type: #ad579d; }
 [data-type="fire"] { --type: #f14e2e; }
@@ -17,6 +18,7 @@
 [data-type="dragon"] { --type: #3974c5; }
 [data-type="dark"] { --type: #665c72; }
 
+/* --columns bestimmt die Zahl der Karten pro Reihe, --gap den Abstand dazwischen. Die letzte Reihe bleibt zentriert. */
 .pokemon-list {
   --columns: 5;
   --gap: clamp(22px, 2.2vw, 38px);
@@ -26,12 +28,14 @@
   justify-content: center;
 }
 
+/* Die Karten teilen sich den Platz, der nach Abzug der Zwischenräume übrig bleibt. */
 .pokemon-list li {
   width: calc((100% + var(--gap)) / var(--columns) - var(--gap));
   container-type: inline-size;
   scroll-margin-top: 145px;
 }
 
+/* Die Karte füllt ihren Listeneintrag aus. 1cqw ist 1 Prozent der Breite dieses Eintrags. */
 .pokemon-card {
   display: block;
   width: 100%;
@@ -42,6 +46,7 @@
   transition: transform 200ms, box-shadow 200ms;
 }
 
+/* In der Kopfzeile steht links die Nummer. Der Name erhält den übrigen Platz. */
 .card-heading {
   display: flex;
   align-items: center;
@@ -67,6 +72,7 @@
   overflow-wrap: anywhere;
 }
 
+/* headingSize in templates.js wählt für längere Namen eine der drei kleineren Schriftgrößen. */
 .card-heading.compact .card-name {
   font-size: 8.6cqw;
   padding-right: 5cqw;
@@ -90,6 +96,7 @@
   overflow: hidden;
 }
 
+/* contain passt jedes Bild vollständig in die Fläche ein und erhält seine Proportionen. */
 .card-art img, .dialog-art img {
   display: block;
   height: 100%;
@@ -104,6 +111,7 @@
   transition: transform 240ms;
 }
 
+/* Unter dem Bild stehen ein oder zwei farbige Kreise. types.js liefert das weiße Symbol darin. */
 .card-types {
   display: flex;
   align-items: center;
@@ -130,6 +138,7 @@
   filter: drop-shadow(0 1px 1px #09202c44);
 }
 
+/* Auf Geräten mit Maus hebt sich die Karte unter dem Zeiger an und das Bild wird etwas größer. */
 @media (hover: hover) {
   .pokemon-card:hover {
     transform: translateY(-5px);
@@ -141,6 +150,7 @@
   }
 }
 
+/* Mit abnehmender Fensterbreite passen erst vier, dann drei und schließlich zwei Karten in eine Reihe. */
 @media (max-width: 1090px) {
   .pokemon-list {
     --columns: 4;

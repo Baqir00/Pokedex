@@ -1,6 +1,9 @@
+# Lokale Einstellungen, installierte Pakete und Protokolle
 .DS_Store
 .vscode/
 .idea/
 node_modules/
 *.log
+
+# Die Checkliste bleibt im Projektordner und wird von Git ignoriert.
 /Pokedex Checkliste.pdf

@@ -1,6 +1,6 @@
-# Pokedex Baker Alaa Elddein
+# Pokédex – Baker Alaa Elddein
 
-Ein responsiver Pokédex mit HTML, CSS und JavaScript. Die Oberfläche und die Pokémon-Namen sind auf Englisch.
+Dieser Pokédex passt sich an die Bildschirmbreite an. Die Oberfläche und die Pokémon-Namen sind auf Englisch.
 
 ## Start
 
@@ -14,6 +14,34 @@ Beim ersten Start ruft die App die ersten 20 Pokémon direkt von der PokéAPI ab
 - Mit **Load more** lädst du bis zu 20 weitere Karten. Das **×** im Suchfeld stellt die bisher geladene Liste wieder her.
 - Öffne eine Karte, um **Base stats**, **About** und **Evolution** anzusehen. Die Pfeile wechseln innerhalb der angezeigten Liste.
 - Schließe die Detailansicht mit **Esc**, dem **×** oder einem Klick neben die Karte.
+
+## So liest du den Code
+
+Starte mit der Frage, wie **Bulbasaur** auf die erste Karte kommt. Eine Funktion fasst die Schritte für eine bestimmte Aufgabe zusammen. In VS Code kannst du mit gedrückter Befehlstaste auf einen Funktionsnamen klicken, um zu seiner Definition zu springen.
+
+1. In [index.html](index.html) steht die leere Liste `<ul class="pokemon-list">`. HTML legt fest, wo die Karten erscheinen.
+2. Am Ende von [main.js](scripts/main.js) startet `loadPage(catalogue, false)` den ersten Ladevorgang. In `loadNextCards` wird für jede Nummer `getPokemon` aufgerufen. Bulbasaur hat die Nummer 1.
+3. [api.js](scripts/api.js) fragt über [cache.js](scripts/cache.js) nach `pokemon/1/`. Fehlt eine gültige Kopie im Browser, holt die App den Eintrag von der PokéAPI. `readPokemon` wählt daraus etwa Name, Typen und Bildadresse aus.
+4. Zurück in `showList` baut `cardTemplate` aus [templates.js](scripts/templates.js) für jedes Pokémon eine Karte. [types.js](scripts/types.js) liefert die Symbole für Bulbasaurs Typen Grass und Poison.
+5. [cards.css](styles/cards.css) färbt die Bildfläche grün, weil Grass der erste Typ ist. [main.css](styles/main.css) gestaltet die Seite rund um die Karten.
+6. Ein Klick auf Bulbasaur ruft `selectCard` auf. `openDetails` in [dialog.js](scripts/dialog.js) öffnet das Fenster, dessen Aussehen [dialog.css](styles/dialog.css) bestimmt.
+
+### Wie aus zwei Pokémon zwei Karten werden
+
+```js
+const cards = newPokemon.map(cardTemplate).join("");
+```
+
+Stell dir vor, `newPokemon` enthält nur Bulbasaur und Ivysaur. `map` ruft für beide jeweils einmal `cardTemplate` auf. `join("")` setzt die beiden HTML-Texte ohne Trennzeichen zusammen. Das Ergebnis heißt `cards`. Die nächste Zeile in `showList` fügt es in die Liste ein.
+
+### Häufige Begriffe in den Skripten
+
+| Schreibweise | Was sie hier bedeutet |
+| --- | --- |
+| `const` und `let` | `const pageSize = 20` legt die Seitengröße fest. Bei `let activeList` kann die App später von der Gesamtliste zu Suchtreffern wechseln. |
+| `if` und `return` | `if` prüft eine Bedingung. `return` beendet die Funktion und kann ein Ergebnis zurückgeben. |
+| `async` und `await` | In einer `async`-Funktion wartet `await` auf ein Ergebnis, etwa die Pokémon-Daten. Der Browser kann dabei den Ladebildschirm anzeigen. |
+| `try`, `catch` und `finally` | `loadPage` versucht, die Daten zu laden. Bei einem Fehler zeigt es eine Meldung an. Zum Schluss verschwindet die Ladeanzeige in beiden Fällen. |
 
 ## Extras
 

@@ -6,9 +6,13 @@
     <meta name="theme-color" content="#062630">
     <title>Pokédex</title>
     <link rel="icon" href="assets/pokeball.svg" type="image/svg+xml">
+
+    <!-- Die drei CSS-Dateien gestalten die Seite, die Karten und die Detailansicht. -->
     <link rel="stylesheet" href="styles/main.css">
     <link rel="stylesheet" href="styles/cards.css">
     <link rel="stylesheet" href="styles/dialog.css">
+
+    <!-- Mit defer laufen die Skripte erst, wenn das HTML eingelesen ist. main.js startet den Pokédex zuletzt. -->
     <script defer src="scripts/cache.js"></script>
     <script defer src="scripts/api.js"></script>
     <script defer src="scripts/types.js"></script>
@@ -17,6 +21,7 @@
     <script defer src="scripts/main.js"></script>
   </head>
   <body>
+    <!-- Das Logo führt zur Startseite. Die Suche daneben lässt sich auch mit Enter abschicken. -->
     <header class="site-header">
       <div class="header-content">
         <h1>
@@ -25,6 +30,8 @@
             Pokédex
           </a>
         </h1>
+
+        <!-- aria-label benennt die Symbole für Vorleseprogramme. Die Lupe wird ab drei Buchstaben aktiv. -->
         <form id="search" role="search">
           <input type="search" data-id="search-input" placeholder="Search Pokémon"
             aria-label="Search Pokémon by name" aria-describedby="search-hint"
@@ -43,10 +50,14 @@
       </div>
     </header>
 
+    <!-- Über data-id finden JavaScript und die Projekttests die vorgesehenen Elemente. -->
     <main data-id="content">
       <noscript>Please enable JavaScript to use the Pokédex.</noscript>
+      <!-- main.js setzt die Trefferzahl über die Liste und fügt für jedes Pokémon eine Karte in das leere ul ein. -->
       <div id="results" role="status"></div>
       <ul class="pokemon-list" aria-label="Pokémon"></ul>
+
+      <!-- Hier erscheint bei einem Ladefehler die Möglichkeit, es erneut zu versuchen. -->
       <div id="feedback" role="status"></div>
       <button type="button" data-id="load-more-button" class="load-more" aria-label="Load more Pokémon" hidden>
         Load more
@@ -59,11 +70,13 @@
       <small>© 2026 Developer Akademie GmbH</small>
     </footer>
 
+    <!-- hidden blendet den Ladebildschirm aus, bis main.js eine neue Seite mit Karten anfordert. -->
     <div id="loading" role="status" hidden>
       <img src="assets/pokeball.svg" alt="" width="58" height="58">
       Loading Pokémon…
     </div>
 
+    <!-- Alle Karten öffnen dasselbe Fenster. dialog.js setzt Nummer, Name, Bild und Typen ein. -->
     <dialog data-id="dialog" aria-label="Pokémon details">
       <div data-id="overlay-pokemon-name">
         <div class="dialog-heading">
@@ -83,6 +96,8 @@
           </button>
         </div>
         <div class="dialog-types"></div>
+
+        <!-- data-section bestimmt, welchen Inhalt der Bereich „details“ unter den drei Schaltflächen zeigt. -->
         <div class="sections" role="group" aria-label="Pokémon information">
           <button type="button" data-section="stats" aria-label="Base stats" aria-controls="details">Base stats</button>
           <button type="button" data-section="about" aria-label="About" aria-controls="details">About</button>
