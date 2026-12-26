@@ -1,65 +1,49 @@
 # Pokédex – Baker Alaa Elddein
 
-Dieser Pokédex passt sich an die Bildschirmbreite an. Die Oberfläche und die Pokémon-Namen sind auf Englisch.
+> **Übungszweig zur Fehlersuche.** Diese Version enthält neun absichtliche Fehler. Auf `lernen/pokedex` liegt die gleiche Codefassung mit den Lösungen. `main` enthält den Stand vor der Übung.
 
-## Start
+Öffne [index.html](index.html) direkt im Browser oder mit Live Server in VS Code. Für den ersten Aufruf brauchst du Internet. Die Pokémon-Namen und die Bedienung sind auf Englisch.
 
-Öffne [index.html](index.html) direkt im Browser oder starte die Datei mit **Live Server** in VS Code. Eine Installation ist nicht nötig.
+## So soll die Seite funktionieren
 
-Beim ersten Start ruft die App die ersten 20 Pokémon direkt von der PokéAPI ab. Sobald alle 20 Datensätze vorliegen, zeigt sie die Karten an. Für den ersten Start und für neue Daten brauchst du eine Internetverbindung.
+- Am Anfang erscheinen 20 Pokémon. **Load more** lädt die nächsten 20.
+- Gib mindestens drei Buchstaben ein und drücke Enter oder klicke auf die Lupe. Auch ein Teil des Namens wie `saur` reicht. Über **×** kommst du zurück zur bisherigen Liste.
+- Klicke auf eine Karte. **Base stats** zeigt die Werte, **About** die Größe, das Gewicht und die Fähigkeiten. Bei **Evolution** siehst du die Entwicklungsstufen.
+- Mit den Pfeilen im Fenster oder auf der Tastatur blätterst du durch die angezeigten Pokémon. Esc, **×** oder ein Klick neben das Fenster schließen es.
 
-## Bedienung
+## Wie kommt Bulbasaur auf die Seite?
 
-- Gib mindestens drei Buchstaben ein und drücke die Eingabetaste oder klicke auf die Lupe. Die Suche berücksichtigt auch noch nicht geladene Arten.
-- Mit **Load more** lädst du bis zu 20 weitere Karten. Das **×** im Suchfeld stellt die bisher geladene Liste wieder her.
-- Öffne eine Karte, um **Base stats**, **About** und **Evolution** anzusehen. Die Pfeile wechseln innerhalb der angezeigten Liste.
-- Schließe die Detailansicht mit **Esc**, dem **×** oder einem Klick neben die Karte.
+1. In [index.html](index.html) steht eine leere Liste mit der ID `cards`. Am Ende von [main.js](scripts/main.js) ruft der Browser `init()` auf. Dort beginnt das Laden.
+2. `loadNextCards` holt zuerst die Namensliste. Bulbasaur hat die Nummer 1. Für seine Karte brauchen wir also `getPokemon(1)` aus [api.js](scripts/api.js).
+3. [cache.js](scripts/cache.js) schaut nach, ob der Browser die Daten schon gespeichert hat. Wenn sie fehlen, fragt `getPokemon` die PokéAPI nach `pokemon/1/`.
+4. Sobald alle 20 Antworten da sind, geht `renderPokemonCards` in [main.js](scripts/main.js) die Liste durch. `getPokemonTemplate` aus [templates.js](scripts/templates.js) liefert das HTML für eine einzelne Karte.
+5. Bulbasaurs erster Typ ist Grass. Deshalb bekommt die Bildfläche in [cards.css](styles/cards.css) einen grünen Hintergrund. Die Zeichnungen für Grass und Poison stehen in [types.js](scripts/types.js).
+6. Ein Klick auf die Karte ruft `selectCard` auf. [dialog.js](scripts/dialog.js) füllt das Detailfenster. Das Aussehen des Fensters steht in [dialog.css](styles/dialog.css), das der ganzen Seite in [main.css](styles/main.css).
 
-## So liest du den Code
-
-Starte mit der Frage, wie **Bulbasaur** auf die erste Karte kommt. Eine Funktion fasst die Schritte für eine bestimmte Aufgabe zusammen. In VS Code kannst du mit gedrückter Befehlstaste auf einen Funktionsnamen klicken, um zu seiner Definition zu springen.
-
-1. In [index.html](index.html) steht die leere Liste `<ul class="pokemon-list">`. HTML legt fest, wo die Karten erscheinen.
-2. Am Ende von [main.js](scripts/main.js) startet `loadPage(catalogue, false)` den ersten Ladevorgang. In `loadNextCards` wird für jede Nummer `getPokemon` aufgerufen. Bulbasaur hat die Nummer 1.
-3. [api.js](scripts/api.js) fragt über [cache.js](scripts/cache.js) nach `pokemon/1/`. Fehlt eine gültige Kopie im Browser, holt die App den Eintrag von der PokéAPI. `readPokemon` wählt daraus etwa Name, Typen und Bildadresse aus.
-4. Zurück in `showList` baut `cardTemplate` aus [templates.js](scripts/templates.js) für jedes Pokémon eine Karte. [types.js](scripts/types.js) liefert die Symbole für Bulbasaurs Typen Grass und Poison.
-5. [cards.css](styles/cards.css) färbt die Bildfläche grün, weil Grass der erste Typ ist. [main.css](styles/main.css) gestaltet die Seite rund um die Karten.
-6. Ein Klick auf Bulbasaur ruft `selectCard` auf. `openDetails` in [dialog.js](scripts/dialog.js) öffnet das Fenster, dessen Aussehen [dialog.css](styles/dialog.css) bestimmt.
-
-### Wie aus zwei Pokémon zwei Karten werden
+### Warum fängt die Schleife bei `start` an?
 
 ```js
-const cards = newPokemon.map(cardTemplate).join("");
+let cardsHTML = "";
+for (let i = start; i < pokemonList.length; i++) {
+  cardsHTML += getPokemonTemplate(pokemonList[i], i);
+}
+contentRef.insertAdjacentHTML("beforeend", cardsHTML);
 ```
 
-Stell dir vor, `newPokemon` enthält nur Bulbasaur und Ivysaur. `map` ruft für beide jeweils einmal `cardTemplate` auf. `join("")` setzt die beiden HTML-Texte ohne Trennzeichen zusammen. Das Ergebnis heißt `cards`. Die nächste Zeile in `showList` fügt es in die Liste ein.
+Die erste Position in einer Liste ist 0. Beim ersten Laden läuft `i` von 0 bis 19. Nach einem Klick auf **Load more** stehen 40 Pokémon in der Liste. Die Schleife beginnt jetzt bei 20 und hängt nur die neuen Karten an.
 
-### Häufige Begriffe in den Skripten
+`contentRef` verweist auf die Liste in der HTML-Datei. `insertAdjacentHTML("beforeend", cardsHTML)` hängt die fertigen Karten ans Ende dieser Liste an.
 
-| Schreibweise | Was sie hier bedeutet |
-| --- | --- |
-| `const` und `let` | `const pageSize = 20` legt die Seitengröße fest. Bei `let activeList` kann die App später von der Gesamtliste zu Suchtreffern wechseln. |
-| `if` und `return` | `if` prüft eine Bedingung. `return` beendet die Funktion und kann ein Ergebnis zurückgeben. |
-| `async` und `await` | In einer `async`-Funktion wartet `await` auf ein Ergebnis, etwa die Pokémon-Daten. Der Browser kann dabei den Ladebildschirm anzeigen. |
-| `try`, `catch` und `finally` | `loadPage` versucht, die Daten zu laden. Bei einem Fehler zeigt es eine Meldung an. Zum Schluss verschwindet die Ladeanzeige in beiden Fällen. |
+`indexPokemon` ist die Position in der Liste. Wenn du nach Pikachu suchst, steht es an Position 0 der Trefferliste und hat weiterhin die Nummer 25.
 
-## Extras
+## Was wird gespeichert?
 
-Die Pfeiltasten wechseln zwischen Pokémon. Die Suche erkennt auch Schreibweisen wie `Flabébé` und `Nidoran♀`. Verzweigte Entwicklungen wie bei Eevee erscheinen nach Entwicklungsstufen gruppiert.
+Der Browser speichert Listen, Kartendaten und Entwicklungsketten für 24 Stunden im `localStorage`. Bulbasaurs Eintrag heißt `pokedex:v1:pokemon/1/`. Das Feld `expiresAt` gibt an, wann der Eintrag abläuft. Ein erneuter Aufruf verlängert die Frist nicht.
 
-Die App lädt das vollständige Namensverzeichnis bei der ersten Suche und Entwicklungsketten beim Öffnen von **Evolution**.
-
-## Zwischenspeicher
-
-Die App speichert Kartendaten, Listen und Entwicklungsketten in `localStorage`. Jeder Eintrag gilt ab dem erfolgreichen Abruf für **24 Stunden**. Beim Neuladen bleiben die Daten erhalten. Lesen verlängert die Frist nicht. Abgelaufene oder beschädigte Einträge lädt die App beim nächsten Zugriff erneut.
-
-Unter `pokedex:v1:pokemon/1/` findest du zum Beispiel die Daten von Bulbasaur. `expiresAt` gibt den Ablaufzeitpunkt in Millisekunden seit dem 1. Januar 1970 (UTC) an. Die App speichert nur die Bildadressen. Die Bilder selbst verwaltet der Browser.
-
-Für wiederholte Tests empfiehlt sich dieselbe Live-Server-Adresse. Der Speicher gehört zur jeweiligen Website im verwendeten Browserprofil. Ist er gesperrt oder voll, nutzt die App den Arbeitsspeicher für den laufenden Seitenbesuch. Bei **Try again** ruft sie nur fehlende Daten erneut ab.
+Ist der Speicher gesperrt oder voll, bleiben die Daten nur für den aktuellen Seitenbesuch erhalten. Die Bilder verwaltet der Browser separat. Die vollständige Namensliste lädt die App erst bei einer Suche, die Entwicklungskette erst beim Öffnen von **Evolution**.
 
 ## Quellen
 
-- [PokéAPI v2](https://pokeapi.co/v2/) liefert die Artenliste, Pokémon-Daten und Entwicklungsketten. [api.js](scripts/api.js) ruft die Daten ab und [cache.js](scripts/cache.js) verwaltet den Zwischenspeicher.
-- Die Bilder stammen aus dem [PokéAPI-Sprites-Repository](https://github.com/PokeAPI/sprites). Das Projekt verwendet vorwiegend die HOME-Bilder.
-- Die Schrift [Nunito](https://github.com/googlefonts/nunito) ist lokal eingebunden. Die [SIL Open Font License](assets/fonts/OFL.txt) liegt bei.
-- Das Footer-Logo stammt aus den Kursmaterialien der Developer Akademie.
+- Daten von der [PokéAPI](https://pokeapi.co/) und Bilder aus dem [PokéAPI-Sprites-Repository](https://github.com/PokeAPI/sprites)
+- Schrift [Nunito](https://github.com/googlefonts/nunito) unter der [SIL Open Font License](assets/fonts/OFL.txt)
+- Logo im Footer aus den Kursmaterialien der Developer Akademie

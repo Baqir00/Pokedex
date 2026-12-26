@@ -1,99 +1,103 @@
-// Diese Elemente gehören zum Detailfenster in index.html. Wir verwenden sie für jedes Pokémon wieder.
-const dialog = document.querySelector('[data-id="dialog"]');
-const dialogImage = dialog.querySelector('[data-id="dialog-image"]');
-const previousButton = dialog.querySelector('[data-id="prev-button"]');
-const nextButton = dialog.querySelector('[data-id="next-button"]');
-const closeButton = dialog.querySelector('[data-id="close-dialog-button"]');
-const sectionButtons = dialog.querySelectorAll("[data-section]");
-const details = dialog.querySelector("#details");
+const dialogRef = document.querySelector("dialog");
+const dialogImageRef = document.getElementById("dialogImage");
+const previousButtonRef = document.getElementById("previous");
+const nextButtonRef = document.getElementById("next");
+const closeButtonRef = document.getElementById("closeDialog");
+const tabButtons = dialogRef.querySelectorAll("[data-section]");
+const detailsRef = document.getElementById("details");
 
-// Das Fenster merkt sich die angezeigte Liste, die Position darin und den geöffneten Reiter.
-let dialogItems = [];
-let dialogIndex = 0;
-let activeSection = "stats";
+let currentIndex = 0;
+let currentTab = "stats";
 
-// Nach einer Suche blättern die Pfeile nur durch die Treffer. Bei einem einzelnen Treffer entfallen sie.
-function openDetails(items, index) {
-  dialogItems = items;
-  dialogIndex = index;
-  activeSection = "stats";
-  const singleResult = items.length < 2;
-  previousButton.hidden = singleResult;
-  nextButton.hidden = singleResult;
-  renderDialog();
-  dialog.showModal();
-}
-
-// Der erste Typ bestimmt über data-type die Hintergrundfarbe. Das Bild und die Werte wechseln mit der Karte.
-function renderDialog() {
-  const pokemon = dialogItems[dialogIndex];
-  const name = pokemonName(pokemon.name);
-  dialog.dataset.type = pokemon.types[0];
-  dialog.setAttribute("aria-label", `${name} details`);
-  dialog.querySelector("#number").textContent = `#${pokemon.id}`;
-  dialog.querySelector("#name").textContent = name;
-  dialogImage.dataset.number = pokemon.id;
-  dialogImage.src = pokemon.image;
-  dialogImage.alt = name;
-  dialog.querySelector(".dialog-types").innerHTML = pokemon.types.map(dialogType).join("");
-  showSection(activeSection);
-  dialog.scrollTop = 0;
-}
-
-// Ein Schritt nach der letzten Karte führt zur ersten. Rückwärts funktioniert es genauso.
-function moveDialog(step) {
-  dialogIndex += step;
-  if (dialogIndex >= dialogItems.length) dialogIndex = 0;
-  if (dialogIndex < 0) dialogIndex = dialogItems.length - 1;
-  renderDialog();
-}
-
-// aria-pressed kennzeichnet den gewählten Reiter für Vorleseprogramme und für die farbige Linie im CSS.
-function showSection(section) {
-  activeSection = section;
-  const pokemon = dialogItems[dialogIndex];
-  for (const button of sectionButtons) {
-    button.setAttribute("aria-pressed", String(button.dataset.section === section));
+function initPokemonDialog() {
+  previousButtonRef.onclick = () => changePokemon(-1);
+  nextButtonRef.onclick = () => changePokemon(1);
+  closeButtonRef.onclick = () => dialogRef.close();
+  dialogRef.onkeydown = handleArrowKeys;
+  dialogRef.onclick = closeDialogOnOverlay;
+  for (const tab of tabButtons) {
+    tab.onclick = () => renderPokemonTab(tab.dataset.section);
   }
-  if (section === "stats") details.innerHTML = statsTemplate(pokemon);
-  if (section === "about") details.innerHTML = aboutTemplate(pokemon);
-  if (section === "evolution") showEvolution(pokemon);
 }
 
-// Nur die Entwicklungskette braucht zusätzliche Daten. Bei einem Fehler lässt sich dieser Abruf wiederholen.
-async function showEvolution(pokemon) {
-  details.textContent = "Loading evolution…";
+// Der Klick auf eine Karte liefert ihre Position in der aktuellen Liste.
+function openDetails(indexPokemon) {
+  currentIndex = indexPokemon;
+  currentTab = "stats";
+  const singleCard = activeList.items.length === 1;
+  previousButtonRef.hidden = singleCard;
+  nextButtonRef.hidden = singleCard;
+  renderPokemonDetails();
+  dialogRef.showModal();
+}
+
+function renderPokemonDetails() {
+  const pokemon = activeList.items[currentIndex];
+  const name = pokemonName(pokemon.name);
+  dialogRef.dataset.type = pokemon.types[0];
+  dialogRef.setAttribute("aria-label", name + " details");
+  renderPokemonHeader(pokemon, name);
+  dialogImageRef.dataset.number = pokemon.id;
+  dialogImageRef.src = pokemon.image;
+  dialogImageRef.alt = name;
+  renderPokemonTab(currentTab);
+  dialogRef.scrollTop = 0;
+}
+
+function renderPokemonHeader(pokemon, name) {
+  const numberRef = document.getElementById("number");
+  const nameRef = document.getElementById("name");
+  const typesRef = document.getElementById("dialogTypes");
+  numberRef.textContent = "#" + pokemon.id;
+  nameRef.textContent = name;
+  typesRef.innerHTML = getTypesTemplate(pokemon.types, true);
+}
+
+// Für die Pfeiltasten und die Schaltflächen gilt dieselbe Reihenfolge.
+function changePokemon(step) {
+  currentIndex += step;
+  if (currentIndex >= activeList.items.length) currentIndex = 0;
+  if (currentIndex < 0) currentIndex = 0;
+  currentTab = "stats";
+  renderPokemonDetails();
+}
+
+function renderPokemonTab(tabName) {
+  currentTab = tabName;
+  const pokemon = activeList.items[currentIndex];
+  for (const tab of tabButtons) {
+    const selected = tab.dataset.section === tabName;
+    tab.setAttribute("aria-pressed", selected);
+  }
+  if (tabName === "stats") detailsRef.innerHTML = getStatsTemplate(pokemon);
+  if (tabName === "about") detailsRef.innerHTML = getAboutTemplate(pokemon);
+  if (tabName === "evolution") renderEvolution(pokemon);
+}
+
+// Nur der Reiter „Evolution“ braucht zusätzliche Daten.
+async function renderEvolution(pokemon) {
+  detailsRef.textContent = "Loading evolution…";
   try {
     const stages = await getEvolution(pokemon.id);
-    if (isCurrentEvolution(pokemon)) details.innerHTML = evolutionTemplate(stages);
+    if (stillOnEvolution(pokemon)) detailsRef.innerHTML = getEvolutionTemplate(stages);
   } catch {
-    if (!isCurrentEvolution(pokemon)) return;
-    details.innerHTML = errorTemplate();
-    details.querySelector("button").onclick = () => showEvolution(pokemon);
+    if (!stillOnEvolution(pokemon)) return;
+    detailsRef.innerHTML = getErrorTemplate();
+    detailsRef.querySelector("button").onclick = () => renderEvolution(pokemon);
   }
 }
 
-// Nach schnellem Weiterblättern dürfen verspätete Antworten die neue Karte nicht überschreiben.
-function isCurrentEvolution(pokemon) {
-  return dialog.open && activeSection === "evolution" && dialogItems[dialogIndex] === pokemon;
+// Während wir auf die Antwort warten, kann schon eine andere Karte offen sein.
+function stillOnEvolution(pokemon) {
+  return dialogRef.open && currentTab === "evolution" && activeList.items[currentIndex] === pokemon;
 }
 
-// Pfeiltasten und Schaltflächen benutzen dieselbe Funktion. −1 geht zurück, 1 geht vor.
-function handleDialogKey(event) {
-  if (event.key === "ArrowLeft") moveDialog(-1);
-  if (event.key === "ArrowRight") moveDialog(1);
+function handleArrowKeys(event) {
+  if (event.key === "ArrowLeft") changePokemon(-1);
+  if (event.key === "ArrowRight") changePokemon(1);
 }
 
-for (const button of sectionButtons) {
-  button.addEventListener("click", () => showSection(button.dataset.section));
+// Der Browser schließt das Fenster bei Escape. Hier kommt noch der Klick auf den Hintergrund dazu.
+function closeDialogOnOverlay(event) {
+  if (event.target === dialogRef) dialogRef.close();
 }
-
-previousButton.addEventListener("click", () => moveDialog(-1));
-nextButton.addEventListener("click", () => moveDialog(1));
-closeButton.addEventListener("click", () => dialog.close());
-dialog.addEventListener("keydown", handleDialogKey);
-
-// Ein Klick neben den Inhalt trifft den Dialog selbst. Die Escape-Taste verarbeitet der Browser.
-dialog.addEventListener("click", event => {
-  if (event.target === dialog) dialog.close();
-});

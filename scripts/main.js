@@ -1,140 +1,170 @@
-// Die letzten beiden Zeilen starten den Pokédex. Hier sucht querySelector zuerst die Elemente aus index.html.
-const searchForm = document.querySelector("#search");
-const searchInput = document.querySelector('[data-id="search-input"]');
-const searchButton = document.querySelector('[data-id="search-button"]');
-const clearButton = document.querySelector("#clear");
-const results = document.querySelector("#results");
-const cardList = document.querySelector(".pokemon-list");
-const feedback = document.querySelector("#feedback");
-const loadMoreButton = document.querySelector(".load-more");
-const loadingScreen = document.querySelector("#loading");
-
-// Im Katalog bleibt die bisherige Liste erhalten, während activeList auf die Suchtreffer wechselt.
-// query ist der Suchtext, items sind die geladenen Pokémon und total ist die Zahl aller passenden Pokémon.
 const pageSize = 20;
 const catalogue = { query: "", items: [], total: 0 };
 let activeList = catalogue;
 
-// Start, Suche und „Load more“ nutzen denselben Ablauf. finally beendet die Ladeanzeige auch bei einem Fehler.
-async function loadPage(list, shouldFocus = true) {
-  if (!loadingScreen.hidden) return;
-  const firstNewIndex = list.items.length;
+const searchFormRef = document.getElementById("search");
+const searchInputRef = document.getElementById("searchInput");
+const searchButtonRef = document.getElementById("searchButton");
+const clearButtonRef = document.getElementById("clear");
+const searchHintRef = document.getElementById("search-hint");
+const resultsRef = document.getElementById("results");
+const contentRef = document.getElementById("cards");
+const feedbackRef = document.getElementById("feedback");
+const loadMoreButtonRef = document.getElementById("loadMore");
+const loadingRef = document.getElementById("loading");
+
+// Beim Start verbinden wir die Schaltflächen mit ihren Aufgaben und laden die ersten 20 Pokémon.
+function init() {
+  initPokemonDialog();
+  searchFormRef.onsubmit = startSearch;
+  searchInputRef.oninput = updateSearch;
+  clearButtonRef.onclick = clearSearch;
+  contentRef.onclick = selectCard;
+  loadMoreButtonRef.onclick = loadMore;
+  updateSearch();
+  loadPage(catalogue, false);
+}
+
+function loadMore() {
+  loadPage(activeList);
+}
+
+// Die Anzahl der bisherigen Karten ist zugleich die Position der ersten neuen Karte.
+async function loadPage(list, focusNewCards = true) {
+  if (!loadingRef.hidden) return;
+  const start = list.items.length;
   setLoading(true);
   try {
     await loadNextCards(list);
-    showList(list, firstNewIndex);
+    renderPokemonList(list, start);
   } catch {
-    showLoadError(list);
+    renderLoadError(list);
   } finally {
     setLoading(false);
   }
-  if (shouldFocus) focusResults(firstNewIndex);
+  if (focusNewCards) focusResults(start);
 }
 
-// Die API liefert zuerst die Namen. Promise.all wartet, bis auch alle zugehörigen Kartendaten da sind.
+// Die Anfragen laufen gleichzeitig. Erst wenn alle fertig sind, erweitern wir die Liste.
 async function loadNextCards(list) {
   const page = await getSpeciesPage(list.query, list.items.length, pageSize);
-  const requests = page.results.map(species => getPokemon(species.id));
+  const requests = [];
+  for (const pokemon of page.results) {
+    requests.push(getPokemon(pokemon.id));
+  }
   const newPokemon = await Promise.all(requests);
-  list.items.push(...newPokemon);
+  list.items = list.items.concat(newPokemon);
   list.total = page.count;
 }
 
-// Während der Pokéball zu sehen ist, verhindert inert weitere Klicks und Tastatureingaben im Hintergrund.
 function setLoading(isLoading) {
-  loadingScreen.hidden = !isLoading;
-  loadMoreButton.disabled = isLoading;
+  loadingRef.hidden = !isLoading;
+  loadMoreButtonRef.disabled = isLoading;
   document.querySelector("main").inert = isLoading;
   document.querySelector("header").inert = isLoading;
-  cardList.setAttribute("aria-busy", String(isLoading));
+  contentRef.setAttribute("aria-busy", isLoading);
 }
 
-// Die Zählung beginnt bei 0. Mit slice(20) überspringen wir die 20 Karten, die schon zu sehen sind.
-function showList(list, firstNewIndex = 0) {
+// Bei einer neuen Suche ersetzen wir die Liste. „Load more“ hängt nur die neuen Karten an.
+function renderPokemonList(list, start = 0) {
   activeList = list;
-  feedback.replaceChildren();
-  if (firstNewIndex === 0) {
-    cardList.replaceChildren();
-    results.innerHTML = list.query ? resultsTemplate(list.total) : "";
+  feedbackRef.textContent = "";
+  if (start === 0) {
+    contentRef.textContent = "";
+    renderSearchResults(list);
     window.scrollTo(0, 0);
   }
-  const newPokemon = list.items.slice(firstNewIndex);
-  const cards = newPokemon.map(cardTemplate).join("");
-  cardList.insertAdjacentHTML("beforeend", cards);
-  loadMoreButton.hidden = list.items.length >= list.total;
+  renderPokemonCards(list.items, start);
+  loadMoreButtonRef.hidden = list.items.length >= list.total;
 }
 
-// Wer mit der Tastatur navigiert, kann an der ersten neuen Karte oder beim nächsten Versuch weitermachen.
-function focusResults(firstNewIndex) {
-  const retryButton = feedback.querySelector("button");
-  const firstCard = cardList.children[firstNewIndex]?.querySelector("button");
-  const target = retryButton || firstCard || results.querySelector("button");
-  target?.focus({ preventScroll: true });
-  if (firstNewIndex > 0 && firstCard) firstCard.scrollIntoView({ block: "nearest" });
+// Die neuen Karten sammeln wir zuerst als Text und fügen sie dann zusammen in die Seite ein.
+function renderPokemonCards(pokemonList, start) {
+  let cardsHTML = "";
+  for (let i = start; i < pokemonList.length; i++) {
+    cardsHTML += getPokemonTemplate(pokemonList[i], i);
+  }
+  contentRef.insertAdjacentHTML("beforeend", cardsHTML);
 }
 
-// Scheitert eine neue Suche, durchsuchen wir die schon geladenen Karten. „Try again“ wiederholt die ganze Suche.
-function showLoadError(list) {
+function renderSearchResults(list) {
+  resultsRef.textContent = "";
+  if (list.query) {
+    resultsRef.innerHTML = getSearchResultsTemplate(list.total);
+    resultsRef.querySelector("button").onclick = clearSearch;
+  }
+}
+
+// So geht es auch mit der Tabulatortaste an der richtigen Stelle weiter.
+function focusResults(start) {
+  const retryButton = feedbackRef.querySelector("button");
+  const firstCard = contentRef.children[start];
+  if (retryButton) {
+    retryButton.focus();
+  } else if (firstCard) {
+    firstCard.querySelector("button").focus({ preventScroll: true });
+    if (start > 0) firstCard.scrollIntoView({ block: "nearest" });
+  } else {
+    resultsRef.querySelector("button")?.focus();
+  }
+}
+
+function renderLoadError(list) {
   if (list.query && list.items.length === 0) {
-    const matches = catalogue.items.filter(item => normalizeName(item.name).includes(list.query));
-    showList({ query: list.query, items: matches, total: matches.length });
-    results.textContent = "Only loaded Pokémon could be searched.";
+    renderSavedMatches(list.query);
   }
-  loadMoreButton.hidden = true;
-  feedback.innerHTML = errorTemplate();
-  feedback.querySelector("button").onclick = () => loadPage(list);
+  loadMoreButtonRef.hidden = true;
+  feedbackRef.innerHTML = getErrorTemplate();
+  feedbackRef.querySelector("button").onclick = () => loadPage(list);
 }
 
-// Eine Zahl darf zum Namen gehören, etwa bei Porygon2. Für die Mindestlänge zählen nur Buchstaben.
-function hasEnoughLetters(query) {
-  const letters = query.replace(/[0-9]/g, "");
-  return letters.length >= 3;
+// Ohne Verbindung können wir noch in den bereits geladenen Karten suchen.
+function renderSavedMatches(query) {
+  const matches = [];
+  for (const pokemon of catalogue.items) {
+    if (normalizeName(pokemon.name).includes(query)) matches.push(pokemon);
+  }
+  renderPokemonList({ query: query, items: matches, total: matches.length });
+  resultsRef.textContent = "Only loaded Pokémon could be searched.";
 }
 
+// Ziffern gehören bei Namen wie Porygon2 zur Suche, zählen aber nicht als Buchstaben.
 function updateSearch() {
-  const query = normalizeName(searchInput.value);
-  searchButton.disabled = !hasEnoughLetters(query);
-  clearButton.hidden = !searchInput.value;
-  if (!searchInput.value && activeList.query) {
-    showList(catalogue);
-    if (catalogue.items.length === 0) loadPage(catalogue);
-  }
+  const empty = searchInputRef.value === "";
+  const query = normalizeName(searchInputRef.value);
+  const letters = query.replace(/[0-9]/g, "");
+  searchButtonRef.disabled = letters.length <= 3;
+  clearButtonRef.hidden = empty;
+  searchHintRef.hidden = empty || !searchButtonRef.disabled;
+  if (empty && activeList.query) renderCatalogue();
 }
 
-// preventDefault hält das Formular davon ab, die Seite beim Drücken von Enter neu zu laden.
-function submitSearch(event) {
+function startSearch(event) {
   event.preventDefault();
-  const query = normalizeName(searchInput.value);
-  if (!hasEnoughLetters(query)) return;
-  searchInput.blur();
-  loadPage({ query, items: [], total: 0 });
+  if (searchButtonRef.disabled) return;
+  const query = normalizeName(searchInputRef.value);
+  searchInputRef.blur();
+  loadPage({ query: query, items: [], total: 0 });
 }
 
 function clearSearch() {
-  searchInput.value = "";
+  searchInputRef.value = "";
   updateSearch();
-  searchInput.focus();
+  searchInputRef.focus();
 }
 
-// Auch ein Klick auf das Bild oder ein Typsymbol gehört zur umgebenden Karte.
+function renderCatalogue() {
+  catalogue.items = catalogue.items.slice(0, pageSize);
+  renderPokemonList(catalogue);
+  if (catalogue.items.length === 0) loadMore();
+}
+
+// Auch beim Klick auf ein Bild finden wir mit closest die zugehörige Schaltfläche.
 function selectCard(event) {
-  const card = event.target.closest('[data-id="card"]');
+  const card = event.target.closest(".pokemon-card");
   if (!card) return;
-  const pokemonId = Number(card.dataset.number);
-  const index = activeList.items.findIndex(pokemon => pokemon.id === pokemonId);
-  openDetails(activeList.items, index);
+  const indexPokemon = Number(card.dataset.index);
+  openDetails(indexPokemon);
 }
 
-// addEventListener legt fest, welche Funktion bei einer Eingabe oder einem Klick läuft.
-searchForm.addEventListener("submit", submitSearch);
-searchInput.addEventListener("input", updateSearch);
-clearButton.addEventListener("click", clearSearch);
-results.addEventListener("click", event => {
-  if (event.target.closest("button")) clearSearch();
-});
-loadMoreButton.addEventListener("click", () => loadPage(activeList));
-cardList.addEventListener("click", selectCard);
-
-// Beim Seitenstart laden wir die ersten 20 Pokémon. false lässt den Tastaturfokus unverändert.
-updateSearch();
-loadPage(catalogue, false);
+init();

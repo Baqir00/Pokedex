@@ -18,89 +18,87 @@
 [data-type="dragon"] { --type: #3974c5; }
 [data-type="dark"] { --type: #665c72; }
 
-/* --columns bestimmt die Zahl der Karten pro Reihe, --gap den Abstand dazwischen. Die letzte Reihe bleibt zentriert. */
+/* Die Karten teilen sich den Platz, der nach den Zwischenräumen übrig ist. */
 .pokemon-list {
   --columns: 5;
   --gap: clamp(22px, 2.2vw, 38px);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--gap);
   justify-content: center;
+  gap: var(--gap);
 }
 
-/* Die Karten teilen sich den Platz, der nach Abzug der Zwischenräume übrig bleibt. */
 .pokemon-list li {
   width: calc((100% + var(--gap)) / var(--columns) - var(--gap));
   container-type: inline-size;
   scroll-margin-top: 145px;
 }
 
-/* Die Karte füllt ihren Listeneintrag aus. 1cqw ist 1 Prozent der Breite dieses Eintrags. */
+/* 1cqw ist ein Prozent der Breite eines Listeneintrags. So wachsen Text und Bilder zusammen. */
 .pokemon-card {
   display: block;
   width: 100%;
-  background: var(--panel);
   border-radius: 5.5cqw;
   overflow: hidden;
+  background: var(--panel);
   box-shadow: 0 10px 24px #0003, 0 2px 6px #0002;
   transition: transform 200ms, box-shadow 200ms;
 }
 
-/* In der Kopfzeile steht links die Nummer. Der Name erhält den übrigen Platz. */
-.card-heading {
+.card-heading, .card-types {
   display: flex;
   align-items: center;
+  justify-content: center;
+}
+
+.card-heading {
   height: 20cqw;
-  padding-inline: 5.5cqw;
+  padding: 0 5.5cqw;
   gap: 3cqw;
   line-height: 1.1;
+  font-weight: 700;
 }
 
 .card-number {
   color: var(--muted);
   font-size: 8cqw;
-  font-weight: 700;
 }
 
 .card-name {
   flex: 1;
   font-size: 9.5cqw;
-  letter-spacing: -0.02em;
-  font-weight: 700;
-  text-align: center;
   padding-right: 12cqw;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-/* headingSize in templates.js wählt für längere Namen eine der drei kleineren Schriftgrößen. */
-.card-heading.compact .card-name {
+/* headingSize in templates.js wählt die Schriftgröße für lange Namen. */
+.compact .card-name {
   font-size: 8.6cqw;
   padding-right: 5cqw;
 }
 
-.card-heading.narrow .card-name {
+.narrow .card-name, .long .card-name {
   font-size: 7.8cqw;
   padding-right: 0;
 }
 
-.card-heading.long .card-name {
+.long .card-name {
   font-size: 6.7cqw;
-  padding-right: 0;
 }
 
-.card-art {
+.card-art, .dialog-art {
   display: grid;
   place-items: center;
   background: var(--type);
+}
+
+.card-art {
   height: 87cqw;
   overflow: hidden;
 }
 
-/* contain passt jedes Bild vollständig in die Fläche ein und erhält seine Proportionen. */
 .card-art img, .dialog-art img {
-  display: block;
-  height: 100%;
-  width: 100%;
   object-fit: contain;
   filter: drop-shadow(5px 7px 5px #061b2b70);
 }
@@ -111,46 +109,34 @@
   transition: transform 240ms;
 }
 
-/* Unter dem Bild stehen ein oder zwei farbige Kreise. types.js liefert das weiße Symbol darin. */
 .card-types {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 9cqw;
   height: 28cqw;
   font-size: 17cqw;
 }
 
 .type-icon {
-  display: inline-grid;
-  place-items: center;
   width: 1em;
   height: 1em;
-  background: var(--type);
+  padding: 0.19em;
   border-radius: 50%;
-  box-shadow: inset 0 2px 3px #ffffff45, inset -2px -3px 5px #05131e38, 0 2px 4px #00101750;
-}
-
-.type-icon svg {
-  width: 62%;
-  height: 62%;
+  background: var(--type);
   fill: white;
-  filter: drop-shadow(0 1px 1px #09202c44);
+  box-shadow: inset 0 2px 3px #ffffff45, inset -2px -3px 5px #05131e38;
 }
 
-/* Auf Geräten mit Maus hebt sich die Karte unter dem Zeiger an und das Bild wird etwas größer. */
 @media (hover: hover) {
   .pokemon-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 14px 26px #0006, 0 0 0 2px var(--type);
   }
 
-  .pokemon-card:hover .card-art img {
+  .pokemon-card:hover img {
     transform: scale(1.055);
   }
 }
 
-/* Mit abnehmender Fensterbreite passen erst vier, dann drei und schließlich zwei Karten in eine Reihe. */
+/* Je schmaler das Fenster, desto weniger Karten stehen nebeneinander. */
 @media (max-width: 1090px) {
   .pokemon-list {
     --columns: 4;
@@ -161,6 +147,7 @@
   .pokemon-list {
     --columns: 3;
     --gap: 18px;
+    justify-content: flex-start;
   }
 }
 
@@ -168,6 +155,7 @@
   .pokemon-list {
     --columns: 2;
     --gap: clamp(10px, 3vw, 16px);
+    justify-content: center;
   }
 
   .card-heading {

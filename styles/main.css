@@ -1,41 +1,36 @@
-/* Nunito liegt im Projekt. Der Browser lädt die Schrift direkt aus dem Ordner assets. */
 @font-face {
   font-family: Nunito;
+  src: url("../assets/fonts/nunito-latin.woff2") format("woff2");
   font-weight: 200 1000;
   font-display: swap;
-  src: url("../assets/fonts/nunito-latin.woff2") format("woff2");
 }
 
-/* Diese Werte gelten für die ganze Seite. var(--panel) verwendet zum Beispiel die hier gewählte Hintergrundfarbe. */
+/* Farben für die Seite, die Karten und das Detailfenster */
 :root {
-  --page: #031821;
   --panel: #062630;
   --text: #f5fafc;
   --muted: #acc5cf;
-  --accent: #ff685b;
-  --focus: #8ae6f2;
   --divider: #234651;
-  --max-width: 1440px;
+  --focus: #8ae6f2;
   color-scheme: dark;
-  font: 600 100%/1.4 Nunito, system-ui, sans-serif;
-  color: var(--text);
-  background: var(--page);
 }
 
-/* Mit border-box zählen Innenabstand und Rand zur angegebenen Breite und Höhe. */
 * {
   box-sizing: border-box;
 }
 
-/* Kopf, Hauptteil und Fuß stehen untereinander. Der Hauptteil füllt den freien Platz bis zum unteren Fensterrand. */
 body {
   margin: 0;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: #031821;
+  color: var(--text);
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-/* Überschriften und Listen erhalten eigene Abstände statt der Vorgaben des Browsers. */
 h1, h2, p, ul, ol, dl, dd {
   margin: 0;
 }
@@ -45,81 +40,70 @@ ul, ol {
   padding: 0;
 }
 
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
 button, input {
   font: inherit;
   color: inherit;
-  padding: 0;
-  border: 0;
+  border: none;
   background: none;
+  padding: 0;
 }
 
-button {
+button:enabled {
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
-button:disabled {
-  cursor: default;
-}
-
-/* Der helle Rahmen zeigt beim Navigieren mit der Tabulatortaste, welches Element gerade ausgewählt ist. */
-:focus-visible {
+:focus-visible, #search:focus-within {
   outline: 3px solid var(--focus);
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
-/* Was JavaScript mit hidden ausblendet, bleibt auch bei eigenen Layoutregeln unsichtbar. */
+/* hidden soll auch bei Elementen mit display: flex gelten. */
 [hidden] {
   display: none !important;
 }
 
-/* Die folgenden Regeln zentrieren die Symbole und geben ihnen einheitliche Größen und Linien. */
 .icon-button, .load-more {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 160ms, color 160ms;
+  transition: background-color 160ms;
 }
 
 .icon-button {
-  flex: none;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
   border-radius: 50%;
+  font-size: 28px;
+  line-height: 1;
 }
 
 .icon-button svg, .load-more svg {
   width: 22px;
   height: 22px;
-  fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+  fill: none;
 }
 
-.site-header, footer {
-  background: var(--panel);
-}
-
-/* sticky hält die Suchleiste beim Scrollen oben. z-index legt sie vor die Karten. */
+/* Die Kopfzeile bleibt beim Scrollen oben. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 1;
-  box-shadow: 0 1px 0 #ffffff08;
+  background: var(--panel);
 }
 
-/* clamp hält die Mindesthöhe zwischen 88 und 124 Pixeln. Dazwischen wächst sie mit der Fensterbreite. */
+.header-content, main {
+  margin: 0 auto;
+  max-width: 1440px;
+}
+
 .header-content {
-  width: min(94%, var(--max-width));
+  width: 94%;
   min-height: clamp(88px, 7.3vw, 124px);
-  margin: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -136,44 +120,46 @@ h1 a {
   display: flex;
   align-items: center;
   gap: 11px;
-  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
 }
 
-/* Das Eingabefeld nutzt den Platz, der neben der Löschtaste und der Lupe übrig bleibt. */
+/* Das Eingabefeld bekommt den freien Platz zwischen dem Rand und den beiden Tasten. */
 #search {
   position: relative;
   display: flex;
   align-items: center;
-  width: min(360px, 50%);
+  width: 50%;
+  max-width: 360px;
   height: 48px;
   padding: 0 3px 0 18px;
-  color: var(--panel);
   background: #f6fafc;
+  color: var(--panel);
   border-radius: 12px;
 }
 
-#search:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
-
-#search input {
-  min-width: 0;
+#searchInput {
   flex: 1;
+  min-width: 0;
   height: 100%;
   outline: none;
   color-scheme: light;
   font-weight: 700;
 }
 
-#search input::placeholder {
+#searchInput::-webkit-search-cancel-button {
+  display: none;
+}
+
+#searchInput::placeholder, #searchButton:disabled, #clear {
   color: #526a76;
   font-weight: 600;
 }
 
-/* Einige Browser zeigen ein eigenes Kreuz an. Wir verwenden dafür schon die Schaltfläche #clear. */
-#search input::-webkit-search-cancel-button {
-  display: none;
+#clear {
+  width: 34px;
+  height: 34px;
+  font-size: 23px;
 }
 
 #search button:focus-visible {
@@ -185,70 +171,53 @@ h1 a {
   background: #dcecef;
 }
 
-#search button:disabled, #clear {
-  color: #48606d;
-}
-
-#clear {
-  width: 34px;
-  height: 34px;
-}
-
-#clear svg {
-  width: 18px;
-}
-
-/* Beim Tippen erscheint dieser Hinweis, solange die Suche noch gesperrt ist. */
 #search-hint {
   position: absolute;
-  top: calc(100% + 6px);
+  top: 54px;
   right: 0;
-  display: none;
-  font-size: 0.875rem;
   padding: 5px 12px;
-  border-radius: 8px;
-  color: var(--text);
   background: var(--divider);
+  color: var(--text);
+  border-radius: 8px;
+  font-size: 14px;
 }
 
-#search:focus-within input:not(:placeholder-shown) ~ button:disabled + #search-hint {
-  display: block;
+#search:not(:focus-within) #search-hint {
+  display: none;
 }
 
-/* min wählt die kleinere Breite. So belegt der Inhalt 85 Prozent des Fensters, höchstens aber 1440 Pixel. */
+/* Hauptteil mit Suchergebnissen und der Schaltfläche zum Nachladen */
 main {
-  width: min(85%, var(--max-width));
-  margin: 0 auto;
   flex: 1;
-  padding-block: clamp(32px, 3vw, 56px) 48px;
+  width: 85%;
+  padding: clamp(32px, 3vw, 56px) 0 48px;
   text-align: center;
-}
-
-/* Trefferzahl und Fehlermeldung brauchen erst dann Platz, wenn sie Text enthalten. */
-#results:not(:empty) {
-  margin-bottom: 24px;
 }
 
 #results, #feedback {
   color: var(--muted);
 }
 
-#feedback:not(:empty) {
-  padding-top: 32px;
+#results:not(:empty) {
+  margin-bottom: 24px;
 }
 
-#feedback button, #results button {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+#feedback:not(:empty) {
+  margin-top: 32px;
+}
+
+#results button, #feedback button, #details button {
   padding: 8px 10px;
   color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 [data-id="not-found"] {
   margin-top: 8vh;
-  font-size: 1.5rem;
-  font-weight: 800;
   color: var(--text);
+  font-size: 24px;
+  font-weight: 800;
 }
 
 .load-more {
@@ -257,24 +226,27 @@ main {
   padding: 14px 28px;
   border-radius: 14px;
   font-weight: 800;
-  background: var(--accent);
+  background: #ff685b;
   color: #041a23;
 }
 
-.load-more:hover {
+.load-more :hover {
   background: #ff897e;
 }
 
-/* Der Ladebildschirm liegt über der gesamten Seite. Der drehende Pokéball zeigt, dass die App arbeitet. */
-#loading {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
+/* Beim Laden liegt der Pokéball über der ganzen Seite. */
+#loading, footer {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 14px;
+}
+
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
   background: #011017db;
 }
 
@@ -287,14 +259,12 @@ main {
 }
 
 footer {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
   padding: 24px 12px;
   color: var(--muted);
+  background: var(--panel);
 }
 
-/* Bei schmaleren Fenstern werden die Seitenränder kleiner. Auf dem Handy rutscht die Suche unter das Logo. */
+/* Auf dem Handy steht die Suche unter dem Logo. */
 @media (max-width: 1200px) {
   main, .header-content {
     width: 93%;
@@ -304,7 +274,7 @@ footer {
 @media (max-width: 600px) {
   .header-content {
     flex-direction: column;
-    padding-block: 14px;
+    padding: 14px 0;
     gap: 12px;
   }
 
@@ -319,11 +289,12 @@ footer {
 
   #search {
     width: 100%;
+    max-width: none;
     height: 44px;
   }
 
   main {
-    padding-block: 22px 32px;
+    padding: 22px 0 32px;
   }
 
   .load-more {
@@ -331,14 +302,12 @@ footer {
   }
 }
 
-/* Bei wenig Höhe darf die Kopfzeile aus dem Bild scrollen, damit mehr Platz für die Karten bleibt. */
 @media (max-height: 500px) {
   .site-header {
     position: static;
   }
 }
 
-/* Wer am Gerät weniger Bewegung gewählt hat, sieht keine Drehung oder animierten Übergänge. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

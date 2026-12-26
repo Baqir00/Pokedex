@@ -1,4 +1,4 @@
-// Jeder Typ hat eine Zeichnung. Die Buchstaben und Zahlen geben dem Browser vor, welche Linien und Bögen er zeichnet.
+// Jede Zeichnung gehört zu einem Typ. Die Farben stehen in cards.css.
 const typePaths = {
   grass: "M20.9 2.2C16 5.3 7 1.8 3.2 10.1a8.6 8.6 0 0 0 1.4 9.1L9 14.8l.4-4.9 1.3 3.5 6-5.8-4.4 6.7 3.9.4-5.4 1.5-4.5 4.5c4.2 2.7 10.4 1.4 13-2.7 3.1-5 1-10.1 1.6-15.8Z",
   fire: "M11 1c1.7 6.5-5.7 8-3.9 12.2-1.6-1.2-2-2.8-1.7-4.4C-.1 15.4 4.1 22 11.6 23c-3.3-2.7-1.7-5.1 1.1-8 .3 2.2 1.5 2.6 1.5 4.1.8-.5 1.3-1.3 1.5-2.3.8 2.9-.5 4.6-2 6.1 7.3-1.2 10.3-10.3 3-16.5.4 2.5-.4 3.7-1.1 4.2C16 6.5 14.2 3.4 11 1Z",
@@ -20,12 +20,28 @@ const typePaths = {
   dark: "M12 1a11 11 0 1 0 0 22 11 11 0 1 0 0-22ZM8 5a8 8 0 1 1 0 14A9 9 0 0 0 8 5Z",
 };
 
-// Hier wählen wir die Zeichnung aus. Die Farbe des Kreises legt cards.css über data-type fest.
-function typeIcon(type) {
+function isKnownType(type) {
+  return typeof type === "string" && Object.hasOwn(typePaths, type);
+}
+
+// Auf der Karte reicht das Symbol. Im Detailfenster steht der Typ auch als Text daneben.
+function getTypesTemplate(types, showNames = false) {
+  let typesHTML = "";
+  for (const type of types) {
+    const icon = getTypeIconTemplate(type);
+    if (showNames) {
+      typesHTML += `<span>${icon} ${titleCase(type)}</span>`;
+    } else {
+      typesHTML += icon;
+    }
+  }
+  return typesHTML;
+}
+
+function getTypeIconTemplate(type) {
   const name = titleCase(type);
-  return `<span class="type-icon" data-type="${type}" role="img" aria-label="${name}" title="${name}">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path fill-rule="evenodd" d="${typePaths[type]}"/>
-    </svg>
-  </span>`;
+  return `<svg class="type-icon" data-type="${type}" role="img" aria-label="${name}" viewBox="0 0 24 24">
+    <title>${name}</title>
+    <path d="${typePaths[type]}" fill-rule="evenodd"/>
+  </svg>`;
 }
