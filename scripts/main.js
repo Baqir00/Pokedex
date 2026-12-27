@@ -15,6 +15,7 @@ const loadingRef = document.getElementById("loading");
 
 function init() {
   initPokemonDialog();
+  document.addEventListener("error", handleImageError, true);
   searchFormRef.onsubmit = startSearch;
   searchInputRef.oninput = updateSearch;
   clearButtonRef.onclick = clearSearch;
@@ -77,17 +78,37 @@ function renderPokemonList(list, start = 0) {
 function renderPokemonCards(pokemonList, start) {
   let cardsHTML = "";
   for (let i = start; i < pokemonList.length; i++) {
-    cardsHTML += getPokemonTemplate(pokemonList[i], i);
+    cardsHTML += createPokemonCard(pokemonList[i], i);
   }
   contentRef.insertAdjacentHTML("beforeend", cardsHTML);
 }
 
+function createPokemonCard(pokemon, index) {
+  const name = escapeHtml(pokemonName(pokemon.name));
+  const types = pokemon.types.join(" and ");
+  return getPokemonTemplate({
+    index,
+    id: pokemon.id,
+    type: pokemon.types[0],
+    label: `View #${pokemon.id} ${name}, ${types} type`,
+    heading: getCardHeadingTemplate(pokemon.id, name),
+    image: getCardImageTemplate(pokemon.id, escapeHtml(pokemon.image), name),
+    icons: createTypeIcons(pokemon.types)
+  });
+}
+
 function renderSearchResults(list) {
   resultsRef.textContent = "";
-  if (list.query) {
-    resultsRef.innerHTML = getSearchResultsTemplate(list.total);
-    resultsRef.querySelector("button").onclick = clearSearch;
-  }
+  if (!list.query) return;
+  const message = getSearchMessage(list.total);
+  resultsRef.innerHTML = getSearchResultsTemplate(message);
+  resultsRef.querySelector("button").onclick = clearSearch;
+}
+
+function getSearchMessage(count) {
+  if (count === 0) return getNoMatchTemplate();
+  if (count === 1) return "1 match";
+  return count + " matches";
 }
 
 function focusResults(start) {
@@ -159,5 +180,3 @@ function selectCard(event) {
   const indexPokemon = Number(card.dataset.index);
   openDetails(indexPokemon);
 }
-
-init();

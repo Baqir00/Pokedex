@@ -136,5 +136,3 @@ function handleImageError(event) {
   const artwork = spriteBase + "other/official-artwork/" + image.dataset.number + ".png";
   image.src = image.src === artwork ? "assets/pokeball.svg" : artwork;
 }
-
-document.addEventListener("error", handleImageError, true);

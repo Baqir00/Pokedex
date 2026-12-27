@@ -23,24 +23,13 @@ function isKnownType(type) {
   return typeof type === "string" && Object.hasOwn(typePaths, type);
 }
 
-function getTypesTemplate(types, showNames = false) {
+function createTypeIcons(types, showNames = false) {
   let typesHTML = "";
   for (let i = 0; i < types.length; i++) {
     const type = types[i];
-    const icon = getTypeIconTemplate(type);
-    if (showNames) {
-      typesHTML += `<span>${icon} ${titleCase(type)}</span>`;
-    } else {
-      typesHTML += icon;
-    }
+    const name = titleCase(type);
+    const icon = getTypeIconTemplate(type, name, typePaths[type]);
+    typesHTML += showNames ? getNamedTypeTemplate(icon, name) : icon;
   }
   return typesHTML;
-}
-
-function getTypeIconTemplate(type) {
-  const name = titleCase(type);
-  return `<svg class="type-icon" data-type="${type}" role="img" aria-label="${name}" viewBox="0 0 24 24">
-    <title>${name}</title>
-    <path d="${typePaths[type]}" fill-rule="evenodd"/>
-  </svg>`;
 }

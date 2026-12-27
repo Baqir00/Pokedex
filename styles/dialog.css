@@ -63,11 +63,12 @@ dialog::backdrop {
   grid-template-rows: 100%;
 }
 
-.dialog-art::before {
-  content: "";
+.dialog-art .watermark {
   position: absolute;
   inset: 3%;
-  background: url("../assets/pokeball.svg") center / contain no-repeat;
+  width: 94%;
+  height: 94%;
+  pointer-events: none;
   filter: brightness(0) invert(1);
   opacity: 0.16;
 }
@@ -81,7 +82,6 @@ dialog::backdrop {
 .dialog-art button {
   position: relative;
   background: #021a27af;
-  font-size: 36px;
 }
 
 .dialog-art button:hover {

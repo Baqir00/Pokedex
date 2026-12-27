@@ -50,7 +50,7 @@ function renderPokemonHeader(pokemon, name) {
   const typesRef = document.getElementById("dialogTypes");
   numberRef.textContent = "#" + pokemon.id;
   nameRef.textContent = name;
-  typesRef.innerHTML = getTypesTemplate(pokemon.types, true);
+  typesRef.innerHTML = createTypeIcons(pokemon.types, true);
 }
 
 function changePokemon(step) {
@@ -68,21 +68,59 @@ function renderPokemonTab(tabName) {
     const selected = tab.dataset.section === tabName;
     tab.setAttribute("aria-pressed", selected);
   }
-  if (tabName === "stats") detailsRef.innerHTML = getStatsTemplate(pokemon);
-  if (tabName === "about") detailsRef.innerHTML = getAboutTemplate(pokemon);
+  if (tabName === "stats") renderStats(pokemon);
+  if (tabName === "about") renderAbout(pokemon);
   if (tabName === "evolution") renderEvolution(pokemon);
+}
+
+function renderStats(pokemon) {
+  let rows = "";
+  for (let i = 0; i < statNames.length; i++) {
+    const value = pokemon.stats[i];
+    const percent = Math.min(value / 255 * 100, 100);
+    rows += getStatRowTemplate(statNames[i], value, percent);
+  }
+  detailsRef.innerHTML = getStatsTemplate(rows);
+}
+
+// PokéAPI supplies decimetres and hectograms.
+function renderAbout(pokemon) {
+  const height = pokemon.height / 10;
+  const weight = pokemon.weight / 10;
+  const abilities = pokemon.abilities.map(titleCase).join(", ");
+  const experience = pokemon.experience ?? "Unknown";
+  detailsRef.innerHTML = getAboutTemplate(height, weight, escapeHtml(abilities), experience);
 }
 
 async function renderEvolution(pokemon) {
   detailsRef.textContent = "Loading evolution…";
   try {
     const stages = await getEvolution(pokemon);
-    if (stillOnEvolution(pokemon)) detailsRef.innerHTML = getEvolutionTemplate(stages);
+    if (stillOnEvolution(pokemon)) detailsRef.innerHTML = createEvolutionList(stages);
   } catch {
     if (!stillOnEvolution(pokemon)) return;
     detailsRef.innerHTML = getErrorTemplate();
     detailsRef.querySelector("button").onclick = () => renderEvolution(pokemon);
   }
+}
+
+function createEvolutionList(stages) {
+  if (stages.length === 1) return getNoEvolutionTemplate();
+  let layout = "evolution";
+  let stagesHTML = "";
+  for (let i = 0; i < stages.length; i++) {
+    const stage = stages[i];
+    if (stage.length > 1) layout = "evolution branching";
+    const members = stage.map(createEvolutionMember).join("");
+    stagesHTML += getEvolutionStageTemplate(members);
+  }
+  return getEvolutionTemplate(layout, stagesHTML);
+}
+
+function createEvolutionMember(pokemon) {
+  const image = spriteBase + "other/home/" + pokemon.id + ".png";
+  const name = escapeHtml(pokemonName(pokemon.name));
+  return getEvolutionMemberTemplate(pokemon.id, image, name);
 }
 
 // A response may arrive after the user has switched cards or tabs.
