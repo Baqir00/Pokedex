@@ -5,7 +5,6 @@
   font-display: swap;
 }
 
-/* Farben für die Seite, die Karten und das Detailfenster */
 :root {
   --panel: #062630;
   --text: #f5fafc;
@@ -57,7 +56,6 @@ button:enabled {
   outline-offset: 3px;
 }
 
-/* hidden soll auch bei Elementen mit display: flex gelten. */
 [hidden] {
   display: none !important;
 }
@@ -88,7 +86,6 @@ button:enabled {
   fill: none;
 }
 
-/* Die Kopfzeile bleibt beim Scrollen oben. */
 .site-header {
   position: sticky;
   top: 0;
@@ -124,7 +121,6 @@ h1 a {
   text-decoration: none;
 }
 
-/* Das Eingabefeld bekommt den freien Platz zwischen dem Rand und den beiden Tasten. */
 #search {
   position: relative;
   display: flex;
@@ -179,14 +175,13 @@ h1 a {
   background: var(--divider);
   color: var(--text);
   border-radius: 8px;
-  font-size: 14px;
+  font-size: 1rem;
 }
 
 #search:not(:focus-within) #search-hint {
   display: none;
 }
 
-/* Hauptteil mit Suchergebnissen und der Schaltfläche zum Nachladen */
 main {
   flex: 1;
   width: 85%;
@@ -230,11 +225,10 @@ main {
   color: #041a23;
 }
 
-.load-more :hover {
+.load-more:hover {
   background: #ff897e;
 }
 
-/* Beim Laden liegt der Pokéball über der ganzen Seite. */
 #loading, footer {
   display: flex;
   flex-direction: column;
@@ -258,13 +252,16 @@ main {
   to { transform: rotate(360deg); }
 }
 
+footer small {
+  font-size: 0.875rem;
+}
+
 footer {
   padding: 24px 12px;
   color: var(--muted);
   background: var(--panel);
 }
 
-/* Auf dem Handy steht die Suche unter dem Logo. */
 @media (max-width: 1200px) {
   main, .header-content {
     width: 93%;

@@ -1,9 +1,9 @@
-# Lokale Einstellungen, installierte Pakete und Protokolle
+# Local settings, dependencies and logs
 .DS_Store
 .vscode/
 .idea/
 node_modules/
 *.log
 
-# Die Checkliste bleibt im Projektordner und wird von Git ignoriert.
+# Course materials
 /Pokedex Checkliste.pdf

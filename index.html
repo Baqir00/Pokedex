@@ -10,8 +10,6 @@
     <link rel="stylesheet" href="styles/cards.css">
     <link rel="stylesheet" href="styles/dialog.css">
 
-    <!-- defer lässt den Browser zuerst das HTML einlesen. main.js startet danach die App. -->
-    <script defer src="scripts/cache.js"></script>
     <script defer src="scripts/api.js"></script>
     <script defer src="scripts/templates.js"></script>
     <script defer src="scripts/types.js"></script>
@@ -23,13 +21,12 @@
     <header class="site-header">
       <div class="header-content">
         <h1>
-          <a href="#" aria-label="Pokédex home">
+          <a href="./index.html" aria-label="Pokédex home">
             <img src="assets/pokeball.svg" alt="" width="44" height="44">
             Pokédex
           </a>
         </h1>
 
-        <!-- Die Lupe und die Eingabetaste schicken dasselbe Formular ab. -->
         <form id="search" role="search">
           <input id="searchInput" data-id="search-input" type="search" placeholder="Search Pokémon"
             aria-label="Search Pokémon by name" aria-describedby="search-hint"
@@ -48,7 +45,6 @@
 
     <main data-id="content">
       <noscript>Please enable JavaScript to use the Pokédex.</noscript>
-      <!-- Die Trefferzahl steht über den Karten. Darunter erscheinen mögliche Ladefehler. -->
       <div id="results" role="status"></div>
       <ul id="cards" class="pokemon-list" aria-label="Pokémon"></ul>
       <div id="feedback" role="status"></div>
@@ -68,7 +64,6 @@
       Loading Pokémon…
     </div>
 
-    <!-- Beim Blättern tauscht dialog.js den Inhalt dieses Fensters aus. -->
     <dialog data-id="dialog" aria-label="Pokémon details">
       <div data-id="overlay-pokemon-name">
         <div class="dialog-heading">

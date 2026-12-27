@@ -15,12 +15,12 @@ function initPokemonDialog() {
   closeButtonRef.onclick = () => dialogRef.close();
   dialogRef.onkeydown = handleArrowKeys;
   dialogRef.onclick = closeDialogOnOverlay;
-  for (const tab of tabButtons) {
+  for (let i = 0; i < tabButtons.length; i++) {
+    const tab = tabButtons[i];
     tab.onclick = () => renderPokemonTab(tab.dataset.section);
   }
 }
 
-// Der Klick auf eine Karte liefert ihre Position in der aktuellen Liste.
 function openDetails(indexPokemon) {
   currentIndex = indexPokemon;
   currentTab = "stats";
@@ -53,19 +53,18 @@ function renderPokemonHeader(pokemon, name) {
   typesRef.innerHTML = getTypesTemplate(pokemon.types, true);
 }
 
-// Für die Pfeiltasten und die Schaltflächen gilt dieselbe Reihenfolge.
 function changePokemon(step) {
   currentIndex += step;
   if (currentIndex >= activeList.items.length) currentIndex = 0;
-  if (currentIndex < 0) currentIndex = 0;
-  currentTab = "stats";
+  if (currentIndex < 0) currentIndex = activeList.items.length - 1;
   renderPokemonDetails();
 }
 
 function renderPokemonTab(tabName) {
   currentTab = tabName;
   const pokemon = activeList.items[currentIndex];
-  for (const tab of tabButtons) {
+  for (let i = 0; i < tabButtons.length; i++) {
+    const tab = tabButtons[i];
     const selected = tab.dataset.section === tabName;
     tab.setAttribute("aria-pressed", selected);
   }
@@ -74,11 +73,10 @@ function renderPokemonTab(tabName) {
   if (tabName === "evolution") renderEvolution(pokemon);
 }
 
-// Nur der Reiter „Evolution“ braucht zusätzliche Daten.
 async function renderEvolution(pokemon) {
   detailsRef.textContent = "Loading evolution…";
   try {
-    const stages = await getEvolution(pokemon.id);
+    const stages = await getEvolution(pokemon);
     if (stillOnEvolution(pokemon)) detailsRef.innerHTML = getEvolutionTemplate(stages);
   } catch {
     if (!stillOnEvolution(pokemon)) return;
@@ -87,7 +85,7 @@ async function renderEvolution(pokemon) {
   }
 }
 
-// Während wir auf die Antwort warten, kann schon eine andere Karte offen sein.
+// A response may arrive after the user has switched cards or tabs.
 function stillOnEvolution(pokemon) {
   return dialogRef.open && currentTab === "evolution" && activeList.items[currentIndex] === pokemon;
 }
@@ -97,7 +95,6 @@ function handleArrowKeys(event) {
   if (event.key === "ArrowRight") changePokemon(1);
 }
 
-// Der Browser schließt das Fenster bei Escape. Hier kommt noch der Klick auf den Hintergrund dazu.
 function closeDialogOnOverlay(event) {
   if (event.target === dialogRef) dialogRef.close();
 }

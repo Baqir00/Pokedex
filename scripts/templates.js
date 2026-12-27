@@ -1,6 +1,5 @@
 const statNames = ["HP", "Attack", "Defense", "Sp. Atk", "Sp. Def", "Speed"];
 
-// Die API schreibt zum Beispiel „mr-mime“. Auf der Karte soll „Mr. Mime“ stehen.
 const specialNames = {
   "nidoran-f": "Nidoran♀", "nidoran-m": "Nidoran♂", "mr-mime": "Mr. Mime",
   "mime-jr": "Mime Jr.", "mr-rime": "Mr. Rime", "type-null": "Type: Null",
@@ -13,7 +12,8 @@ const specialNames = {
 function titleCase(text) {
   const words = text.split("-");
   const result = [];
-  for (const word of words) {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
     result.push(word.charAt(0).toUpperCase() + word.slice(1));
   }
   return result.join(" ");
@@ -24,7 +24,6 @@ function pokemonName(name) {
   return titleCase(name);
 }
 
-// Namen und Bildadressen kommen von außen. Sonderzeichen darin dürfen das HTML nicht verändern.
 function escapeHtml(text) {
   return text.replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")
@@ -47,20 +46,10 @@ function getPokemonTemplate(pokemon, indexPokemon) {
 }
 
 function getCardHeadingTemplate(id, name) {
-  const size = headingSize(name, id);
-  return `<span class="card-heading ${size}">
+  return `<span class="card-heading">
     <span class="card-number">#${id}</span>
     <span class="card-name">${name}</span>
   </span>`;
-}
-
-// Bei langen Namen oder einer vierstelligen Nummer bleibt weniger Platz in der Kopfzeile.
-function headingSize(name, id) {
-  const length = name.length + String(id).length;
-  if (length > 14) return "long";
-  if (length > 12 || id >= 1000) return "narrow";
-  if (length > 10 || id >= 100) return "compact";
-  return "";
 }
 
 function getCardImageTemplate(pokemon, name) {
@@ -91,7 +80,6 @@ function getStatsTemplate(pokemon) {
   return `<dl class="stats">${statsHTML}</dl>`;
 }
 
-// 255 Punkte füllen den ganzen Balken.
 function getStatRowTemplate(name, value) {
   const percent = Math.min(value / 255 * 100, 100);
   return `<div class="stat">
@@ -101,7 +89,7 @@ function getStatRowTemplate(name, value) {
   </div>`;
 }
 
-// Die API liefert Dezimeter und Hektogramm. Wir zeigen Meter und Kilogramm an.
+// PokéAPI supplies decimetres and hectograms.
 function getAboutTemplate(pokemon) {
   const height = pokemon.height / 10;
   const weight = pokemon.weight / 10;
@@ -115,12 +103,12 @@ function getAboutTemplate(pokemon) {
   </dl>`;
 }
 
-// Bei mehreren Möglichkeiten pro Stufe ordnet dialog.css die Stufen untereinander an.
 function getEvolutionTemplate(stages) {
   if (stages.length === 1) return "<p>This Pokémon does not evolve.</p>";
   let layout = "";
   let evolutionHTML = "";
-  for (const stage of stages) {
+  for (let i = 0; i < stages.length; i++) {
+    const stage = stages[i];
     if (stage.length > 1) layout = "branching";
     evolutionHTML += getEvolutionStageTemplate(stage);
   }
@@ -129,7 +117,7 @@ function getEvolutionTemplate(stages) {
 
 function getEvolutionStageTemplate(stage) {
   const members = stage.map(getEvolutionMemberTemplate);
-  return `<li>${members.join()}</li>`;
+  return `<li>${members.join("")}</li>`;
 }
 
 function getEvolutionMemberTemplate(pokemon) {

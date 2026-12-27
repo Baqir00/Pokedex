@@ -1,4 +1,3 @@
-/* Der erste Typ färbt die Karte. Jedes Typsymbol erhält zusätzlich seine eigene Farbe. */
 [data-type="grass"] { --type: #80d05a; }
 [data-type="poison"] { --type: #ad579d; }
 [data-type="fire"] { --type: #f14e2e; }
@@ -18,7 +17,6 @@
 [data-type="dragon"] { --type: #3974c5; }
 [data-type="dark"] { --type: #665c72; }
 
-/* Die Karten teilen sich den Platz, der nach den Zwischenräumen übrig ist. */
 .pokemon-list {
   --columns: 5;
   --gap: clamp(22px, 2.2vw, 38px);
@@ -34,7 +32,6 @@
   scroll-margin-top: 145px;
 }
 
-/* 1cqw ist ein Prozent der Breite eines Listeneintrags. So wachsen Text und Bilder zusammen. */
 .pokemon-card {
   display: block;
   width: 100%;
@@ -52,39 +49,36 @@
 }
 
 .card-heading {
-  height: 20cqw;
-  padding: 0 5.5cqw;
+  min-height: max(42px, 20cqw);
+  padding: 4px 4cqw;
   gap: 3cqw;
-  line-height: 1.1;
+  line-height: 1.15;
   font-weight: 700;
 }
 
 .card-number {
   color: var(--muted);
-  font-size: 8cqw;
+  font-size: max(1rem, 7.5cqw);
 }
 
 .card-name {
   flex: 1;
-  font-size: 9.5cqw;
-  padding-right: 12cqw;
+  font-size: max(1rem, 8.6cqw);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-/* headingSize in templates.js wählt die Schriftgröße für lange Namen. */
-.compact .card-name {
-  font-size: 8.6cqw;
-  padding-right: 5cqw;
-}
+@container (max-width: 190px) {
+  .card-heading {
+    flex-direction: column;
+    padding: 7px 4px;
+    gap: 2px;
+  }
 
-.narrow .card-name, .long .card-name {
-  font-size: 7.8cqw;
-  padding-right: 0;
-}
-
-.long .card-name {
-  font-size: 6.7cqw;
+  .card-name {
+    flex: none;
+    font-size: 1rem;
+  }
 }
 
 .card-art, .dialog-art {
@@ -136,7 +130,6 @@
   }
 }
 
-/* Je schmaler das Fenster, desto weniger Karten stehen nebeneinander. */
 @media (max-width: 1090px) {
   .pokemon-list {
     --columns: 4;
@@ -147,7 +140,6 @@
   .pokemon-list {
     --columns: 3;
     --gap: 18px;
-    justify-content: flex-start;
   }
 }
 
@@ -155,15 +147,6 @@
   .pokemon-list {
     --columns: 2;
     --gap: clamp(10px, 3vw, 16px);
-    justify-content: center;
-  }
-
-  .card-heading {
-    height: 24cqw;
-  }
-
-  .card-number {
-    font-size: max(11px, 8cqw);
   }
 
   .card-types {
