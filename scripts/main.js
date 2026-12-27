@@ -118,12 +118,16 @@ function renderSavedMatches(query) {
   resultsRef.textContent = "Only loaded Pokémon could be searched.";
 }
 
-// Digits are part of names like Porygon2 but do not count as letters.
+// Count letters before converting ♀ and ♂ into search terms.
+function hasEnoughLetters(input) {
+  const letters = input.match(/\p{L}/gu) || [];
+  return letters.length >= 3;
+}
+
 function updateSearch() {
-  const empty = searchInputRef.value.trim() === "";
-  const query = normalizeName(searchInputRef.value);
-  const letters = query.replace(/[0-9]/g, "");
-  searchButtonRef.disabled = letters.length < 3;
+  const input = searchInputRef.value.trim();
+  const empty = input === "";
+  searchButtonRef.disabled = !hasEnoughLetters(input);
   clearButtonRef.hidden = empty;
   searchHintRef.hidden = empty || !searchButtonRef.disabled;
   if (empty && activeList.query) renderCatalogue();
@@ -131,8 +135,9 @@ function updateSearch() {
 
 function startSearch(event) {
   event.preventDefault();
-  if (searchButtonRef.disabled) return;
-  const query = normalizeName(searchInputRef.value);
+  const input = searchInputRef.value;
+  if (!hasEnoughLetters(input)) return;
+  const query = normalizeName(input);
   searchInputRef.blur();
   loadPage({ query, items: [], total: 0 });
 }

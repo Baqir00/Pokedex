@@ -53,7 +53,7 @@ function filterNames(pokemonList, query) {
 
 function normalizeName(name) {
   const text = name.toLowerCase().replaceAll("♀", "f").replaceAll("♂", "m");
-  return text.normalize("NFD").replace(/[^a-z0-9]/g, "");
+  return text.normalize("NFD").replace(/[^\p{L}0-9]/gu, "");
 }
 
 function resourceId(url) {
